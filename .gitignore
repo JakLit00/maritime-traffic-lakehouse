@@ -1,0 +1,48 @@
+@'
+# Python environment
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Testing and linting
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local data and logs
+/data/
+/logs/
+/tmp/
+*.log
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+/secrets/
+*.pem
+*.key
+*.pfx
+
+# Power BI local cache
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+'@ | Set-Content -Encoding utf8 .gitignore
