@@ -1,0 +1,60 @@
+{
+  "workspace": "maritime-traffic-dev",
+  "lakehouse": {
+    "name": "maritime_lakehouse",
+    "schema_enabled": true,
+    "schemas": [
+      "bronze",
+      "silver",
+      "gold"
+    ],
+    "directories": [
+      "Files/landing/ais",
+      "Files/landing/ports",
+      "Files/staging"
+    ]
+  },
+  "capacity": {
+    "type": "Trial",
+    "sku": "FTL64",
+    "region": "Poland Central"
+  },
+  "environment": {
+    "name": "maritime_environment",
+    "runtime": "2.0",
+    "spark_version": "4.1.1",
+    "python_version": "3.13.11",
+    "pool": "Starter Pool",
+    "node_size": "Medium",
+    "min_nodes": 1,
+    "max_nodes": 10,
+    "driver_cores": 8,
+    "driver_memory_gb": 56,
+    "executor_cores": 8,
+    "executor_memory_gb": 56,
+    "dynamic_allocation": true,
+    "min_executors": 1,
+    "max_executors": 9,
+    "adaptive_query_execution": true,
+    "shuffle_partitions": 200,
+    "timezone": "UTC",
+    "native_execution_engine": false
+  },
+  "connections": {
+    "conn_noaa_ais_http": {
+      "authentication": "Anonymous",
+      "base_url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2024/"
+    }
+  },
+  "pipelines": {
+    "pl_ingest_ais": {
+      "concurrency": 1,
+      "default_processing_date": "2024-07-15"
+    },
+    "pl_ingest_ports": {
+      "concurrency": 1,
+      "default_snapshot_date": "2026-12-08",
+      "default_batch_size": 3
+    }
+  }
+}
