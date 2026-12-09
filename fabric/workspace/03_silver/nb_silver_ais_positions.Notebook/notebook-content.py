@@ -22,7 +22,7 @@
 
 # PARAMETERS CELL ********************
 
-processing_date = "2024-07-15"
+processing_date = "2024-07-16"
 
 # METADATA ********************
 
