@@ -15,6 +15,7 @@ dev = [
     "pytest-cov",
     "ruff",
     "pyspark==4.1.2",
+    "shapely==2.2.0",
 ]
 
 [tool.setuptools.packages.find]
