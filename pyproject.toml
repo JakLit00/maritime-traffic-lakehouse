@@ -16,6 +16,9 @@ dev = [
     "ruff",
     "pyspark==4.1.2",
     "shapely==2.2.0",
+    "numpy==2.4.1",
+    "pandas==2.3.3",
+    "pyarrow==24.0.0",
 ]
 
 [tool.setuptools.packages.find]
