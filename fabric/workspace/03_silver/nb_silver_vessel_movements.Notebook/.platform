@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_silver_vessel_movements"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "482f8a61-0bf0-846f-4973-0065031dd141"
+  }
+}
