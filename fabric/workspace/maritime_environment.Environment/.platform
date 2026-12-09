@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Environment",
+    "displayName": "maritime_environment",
+    "description": "Środowisko"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9f78aa10-4916-b44f-4155-d408e84faffc"
+  }
+}

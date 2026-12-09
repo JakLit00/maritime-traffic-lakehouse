@@ -1,0 +1,82 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "702b4b6b-b2b2-a538-45c8-b0ceb071b59b",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "snapshot_date": {
+              "value": {
+                "value": "@pipeline().parameters.snapshot_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "batch_size": {
+              "value": {
+                "value": "@pipeline().parameters.batch_size",
+                "type": "Expression"
+              },
+              "type": "int"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.00:45:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "ingest_ports_snapshot",
+        "description": "Download, validate and persist NOAA port geometries.",
+        "dependsOn": []
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "9c51072f-3ccb-b097-44d7-0dac39d6b096",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "snapshot_date": {
+              "value": {
+                "value": "@pipeline().parameters.snapshot_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.00:45:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "load_bronze_ports",
+        "dependsOn": [
+          {
+            "activity": "ingest_ports_snapshot",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "snapshot_date": {
+        "type": "string",
+        "defaultValue": "2026-12-08"
+      },
+      "batch_size": {
+        "type": "int",
+        "defaultValue": 3
+      }
+    },
+    "concurrency": 1
+  }
+}

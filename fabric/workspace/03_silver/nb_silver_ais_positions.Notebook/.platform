@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_silver_ais_positions"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4a618066-a80e-b1bb-41b5-d4a395b54902"
+  }
+}
