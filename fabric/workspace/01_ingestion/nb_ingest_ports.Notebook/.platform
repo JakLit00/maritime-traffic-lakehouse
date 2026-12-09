@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_ingest_ports"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "702b4b6b-b2b2-a538-45c8-b0ceb071b59b"
+  }
+}

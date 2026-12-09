@@ -10,19 +10,28 @@ from unittest.mock import Mock
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-NOTEBOOKS = ROOT / "fabric" / "notebooks"
-NOTEBOOK_FILES = sorted(NOTEBOOKS.rglob("*.ipynb"))
+NOTEBOOKS = ROOT / "fabric" / "workspace"
+NOTEBOOK_FILES = sorted(NOTEBOOKS.rglob("*.Notebook/notebook-content.py"))
+
+DIAGNOSTIC_FILES = sorted(
+    path
+    for path in (ROOT / "fabric" / "notebooks").rglob("*.ipynb")
+    if path.stem
+    in {
+        "nb_ais_source_validation",
+        "nb_ports_source_validation",
+    }
+)
 
 
 def read_source(path):
-    notebook = json.loads(path.read_text(encoding="utf-8"))
-    return "\n\n".join(
-        "".join(cell["source"]) for cell in notebook["cells"] if cell["cell_type"] == "code"
-    )
+    return path.read_text(encoding="utf-8-sig")
 
 
 def load_function(notebook_name, function_name, namespace):
-    path = next(NOTEBOOKS.rglob(f"{notebook_name}.ipynb"))
+    matches = list(NOTEBOOKS.rglob(f"{notebook_name}.Notebook/notebook-content.py"))
+    assert len(matches) == 1
+    path = matches[0]
     tree = ast.parse(read_source(path))
     function = next(
         node
@@ -35,13 +44,26 @@ def load_function(notebook_name, function_name, namespace):
     return namespace[function_name]
 
 
-@pytest.mark.parametrize("path", NOTEBOOK_FILES, ids=lambda path: path.stem)
+@pytest.mark.parametrize("path", NOTEBOOK_FILES, ids=lambda path: path.parent.stem)
 def test_notebook_syntax(path):
     ast.parse(read_source(path))
 
 
 def test_notebook_inventory():
-    assert len(NOTEBOOK_FILES) == 8
+    expected = {
+        "nb_validate_ais_landing",
+        "nb_ingest_ports",
+        "nb_bronze_ais",
+        "nb_bronze_ports",
+        "nb_silver_ais_positions",
+        "nb_environment_check",
+        "nb_validate_bronze",
+    }
+
+    names = [path.parent.stem for path in NOTEBOOK_FILES]
+
+    assert expected.issubset(names)
+    assert len(names) == len(set(names))
 
 
 @pytest.fixture
@@ -163,7 +185,7 @@ def test_unexpected_ports_layer_name(tmp_path):
         validate()
 
 
-@pytest.mark.parametrize("path", NOTEBOOK_FILES, ids=lambda path: path.stem)
+@pytest.mark.parametrize("path", DIAGNOSTIC_FILES, ids=lambda path: path.stem)
 def test_notebook_has_no_outputs(path):
     notebook = json.loads(path.read_text(encoding="utf-8"))
     assert all(
@@ -171,3 +193,29 @@ def test_notebook_has_no_outputs(path):
         for cell in notebook["cells"]
     )
     assert "dependencies" not in notebook["metadata"]
+
+
+@pytest.mark.parametrize("path", NOTEBOOK_FILES, ids=lambda path: path.parent.stem)
+def test_native_notebook_metadata(path):
+    source = read_source(path)
+    metadata = json.loads((path.parent / ".platform").read_text(encoding="utf-8-sig"))
+
+    assert source.startswith("# Fabric notebook source")
+    assert metadata["metadata"]["type"] == "Notebook"
+    assert metadata["metadata"]["displayName"] == path.parent.stem
+
+
+@pytest.mark.parametrize("name", ["pl_ingest_ais", "pl_ingest_ports"])
+def test_pipeline_definition(name):
+    matches = list(NOTEBOOKS.rglob(f"{name}.DataPipeline/pipeline-content.json"))
+    assert len(matches) == 1
+
+    definition = json.loads(matches[0].read_text(encoding="utf-8-sig"))
+    assert definition["properties"]["activities"]
+
+
+def test_diagnostic_inventory():
+    assert {path.stem for path in DIAGNOSTIC_FILES} == {
+        "nb_ais_source_validation",
+        "nb_ports_source_validation",
+    }
