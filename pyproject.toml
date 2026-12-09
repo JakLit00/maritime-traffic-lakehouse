@@ -14,6 +14,7 @@ dev = [
     "pytest",
     "pytest-cov",
     "ruff",
+    "pyspark==4.1.2",
 ]
 
 [tool.setuptools.packages.find]
@@ -29,7 +30,7 @@ markers = [
 [tool.ruff]
 target-version = "py313"
 line-length = 100
-extend-exclude = ["fabric/notebooks"]
+extend-exclude = ["fabric/notebooks", "fabric/workspace"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
