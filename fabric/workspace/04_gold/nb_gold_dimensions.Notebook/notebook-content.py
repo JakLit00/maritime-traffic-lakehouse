@@ -24,7 +24,7 @@
 # META   }
 # META }
 
-# CELL ********************
+# PARAMETERS CELL ********************
 
 snapshot_date = "2026-12-08"
 calendar_year = 2024
@@ -295,6 +295,13 @@ def write_dimension(spark, table_name, frame, key, expected_rows):
         "write_mode": "REBUILD" if exists else "CREATE_TABLE",
     }
 
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
 # CELL ********************
 
 import calendar
@@ -547,3 +554,10 @@ finally:
 
 print(json.dumps(result, indent=2))
 notebookutils.notebook.exit(json.dumps(result))
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
