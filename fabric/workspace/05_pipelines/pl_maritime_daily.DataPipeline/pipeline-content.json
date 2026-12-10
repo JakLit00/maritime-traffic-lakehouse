@@ -58,14 +58,7 @@
         },
         "name": "ingest_ais",
         "description": "Ingest and load the daily AIS dataset into Bronze.",
-        "dependsOn": [
-          {
-            "activity": "ingest_ports",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          }
-        ]
+        "dependsOn": []
       },
       {
         "type": "TridentNotebook",
@@ -80,7 +73,8 @@
               },
               "type": "string"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -93,7 +87,7 @@
         "description": "Validate and transform port reference geometries.",
         "dependsOn": [
           {
-            "activity": "ingest_ais",
+            "activity": "ingest_ports",
             "dependencyConditions": [
               "Succeeded"
             ]
@@ -113,7 +107,8 @@
               },
               "type": "string"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -126,7 +121,7 @@
         "description": "Build daily vessel snapshots from validated AIS positions.",
         "dependsOn": [
           {
-            "activity": "silver_ais_positions",
+            "activity": "silver_ports",
             "dependencyConditions": [
               "Succeeded"
             ]
@@ -146,7 +141,8 @@
               },
               "type": "string"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -159,7 +155,7 @@
         "description": "Clean, validate and deduplicate daily AIS positions.",
         "dependsOn": [
           {
-            "activity": "silver_ports",
+            "activity": "ingest_ais",
             "dependencyConditions": [
               "Succeeded"
             ]
@@ -179,7 +175,8 @@
               },
               "type": "string"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -192,7 +189,13 @@
         "description": "Calculate and classify vessel movement segments across daily boundaries.",
         "dependsOn": [
           {
-            "activity": "silver_vessels",
+            "activity": "silver_ais_positions",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "silver_ports",
             "dependencyConditions": [
               "Succeeded"
             ]
@@ -219,7 +222,8 @@
               },
               "type": "string"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -231,6 +235,12 @@
         "name": "silver_ais_port_matches",
         "description": "Match AIS observations to port geometries and classify spatial matches.",
         "dependsOn": [
+          {
+            "activity": "silver_ports",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
           {
             "activity": "silver_vessel_movements",
             "dependencyConditions": [
@@ -259,7 +269,8 @@
               },
               "type": "string"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -299,7 +310,8 @@
               },
               "type": "string"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -312,7 +324,7 @@
         "description": "Identify and consolidate vessel stop sessions with spatial classification.",
         "dependsOn": [
           {
-            "activity": "silver_port_visits",
+            "activity": "silver_ais_port_matches",
             "dependencyConditions": [
               "Succeeded"
             ]
@@ -339,7 +351,8 @@
               },
               "type": "int"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -351,6 +364,18 @@
         "name": "gold_dimensions",
         "description": "Build conformed date, vessel and port dimensions.",
         "dependsOn": [
+          {
+            "activity": "silver_vessels",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "silver_port_visits",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
           {
             "activity": "silver_vessel_stops",
             "dependencyConditions": [
@@ -379,7 +404,8 @@
               },
               "type": "string"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -419,7 +445,8 @@
               },
               "type": "string"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -459,7 +486,8 @@
               },
               "type": "string"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -492,7 +520,8 @@
               },
               "type": "string"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -505,7 +534,7 @@
         "description": "Aggregate AIS observations into daily spatial grid cells.",
         "dependsOn": [
           {
-            "activity": "gold_port_activity",
+            "activity": "gold_traffic_quality",
             "dependencyConditions": [
               "Succeeded"
             ]
@@ -532,7 +561,8 @@
               },
               "type": "string"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -545,7 +575,7 @@
         "description": "Build consolidated port visit facts and validate session reconciliation.",
         "dependsOn": [
           {
-            "activity": "gold_spatial_density",
+            "activity": "gold_port_activity",
             "dependencyConditions": [
               "Succeeded"
             ]
@@ -565,7 +595,8 @@
               },
               "type": "string"
             }
-          }
+          },
+          "sessionTag": "maritime_processing"
         },
         "policy": {
           "timeout": "0.01:00:00",
@@ -578,7 +609,7 @@
         "description": "Build hourly vessel trajectories for geospatial analytics.",
         "dependsOn": [
           {
-            "activity": "gold_port_visits",
+            "activity": "gold_traffic_quality",
             "dependencyConditions": [
               "Succeeded"
             ]
@@ -589,7 +620,7 @@
     "parameters": {
       "processing_date": {
         "type": "string",
-        "defaultValue": "2024-07-15"
+        "defaultValue": "2024-07-16"
       },
       "snapshot_date": {
         "type": "string",
