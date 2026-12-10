@@ -342,7 +342,7 @@ def build_session_activity(
         )
     )
 
-    return combined.groupBy(*DAILY_KEYS).agg(
+    aggregated = combined.groupBy(*DAILY_KEYS).agg(
         *[
             F.coalesce(
                 F.sum(name), F.lit(0).cast("long")
@@ -356,6 +356,13 @@ def build_session_activity(
             for name in SESSION_DURATIONS
         ],
     )
+
+    has_activity = reduce(
+        lambda left, right: left | right,
+        [F.col(name) != 0 for name in SESSION_METRICS],
+    )
+
+    return aggregated.filter(has_activity)
 
 
 # METADATA ********************
