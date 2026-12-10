@@ -140,3 +140,76 @@ def test_port_activity_construction(spark, port_functions, port_base):
 
     for name in port_functions["SESSION_METRICS"]:
         assert rows["port-2"][name] == 0
+
+
+def test_empty_port_session_activity(spark, port_functions):
+    next_day = date(2024, 7, 16)
+
+    visits = spark.createDataFrame(
+        [("visit-1", "123456789", "port-1", DAY, True, False, False)],
+        """
+        visit_id string,
+        mmsi string,
+        port_id string,
+        visit_start_date date,
+        is_qualified_visit boolean,
+        observed_entry_detected boolean,
+        observed_exit_detected boolean
+        """,
+    ).withColumn("end_evidence_timestamp", F.lit(None).cast("timestamp"))
+
+    visit_segments = spark.createDataFrame(
+        [
+            ("visit-1", "123456789", "port-1", DAY, 600.0, 0.0, False),
+            ("visit-1", "123456789", "port-1", next_day, 0.0, 0.0, True),
+        ],
+        """
+        visit_id string,
+        mmsi string,
+        port_id string,
+        processing_date date,
+        observed_duration_seconds double,
+        previous_day_seconds double,
+        is_closure_only boolean
+        """,
+    )
+
+    stops = spark.createDataFrame(
+        [("stop-1", "123456789", "port-1", DAY, True, "IN_PORT")],
+        """
+        stop_id string,
+        mmsi string,
+        port_id string,
+        stop_start_date date,
+        is_qualified_stop boolean,
+        stop_location string
+        """,
+    )
+
+    stop_segments = spark.createDataFrame(
+        [
+            ("stop-1", "123456789", DAY, 300.0, 0.0, False),
+            ("stop-1", "123456789", next_day, 0.0, 0.0, True),
+        ],
+        """
+        stop_id string,
+        mmsi string,
+        processing_date date,
+        observed_duration_seconds double,
+        previous_day_seconds double,
+        is_closure_only boolean
+        """,
+    )
+
+    result = port_functions["build_session_activity"](visit_segments, visits, stop_segments, stops)
+
+    rows = result.collect()
+
+    assert len(rows) == 1
+    assert rows[0].processing_date == DAY
+    assert rows[0].port_id == "port-1"
+    assert rows[0].port_visit_count == 1
+    assert rows[0].in_port_stop_count == 1
+    assert rows[0].observed_port_seconds == 600.0
+    assert rows[0].in_port_stop_seconds == 300.0
+    assert rows[0].qualified_in_port_stop_seconds == 300.0
