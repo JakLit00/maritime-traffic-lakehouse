@@ -121,7 +121,7 @@
         "description": "Build daily vessel snapshots from validated AIS positions.",
         "dependsOn": [
           {
-            "activity": "silver_ports",
+            "activity": "silver_ais_positions",
             "dependencyConditions": [
               "Succeeded"
             ]
@@ -190,12 +190,6 @@
         "dependsOn": [
           {
             "activity": "silver_ais_positions",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
-          {
-            "activity": "silver_ports",
             "dependencyConditions": [
               "Succeeded"
             ]
