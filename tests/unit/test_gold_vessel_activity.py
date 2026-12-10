@@ -154,3 +154,75 @@ def test_vessel_activity_construction(spark, vessel_functions, daily_base):
 
     for name in vessel_functions["SESSION_METRICS"]:
         assert rows["987654321"][name] == 0
+
+
+def test_empty_vessel_session_activity(spark, vessel_functions):
+    next_day = date(2024, 7, 16)
+
+    visits = spark.createDataFrame(
+        [("visit-1", MMSI, DAY, True, False, False)],
+        """
+        visit_id string,
+        mmsi string,
+        visit_start_date date,
+        is_qualified_visit boolean,
+        observed_entry_detected boolean,
+        observed_exit_detected boolean
+        """,
+    ).withColumn("end_evidence_timestamp", F.lit(None).cast("timestamp"))
+
+    visit_segments = spark.createDataFrame(
+        [
+            ("visit-1", MMSI, DAY, 600.0, 0.0, False),
+            ("visit-1", MMSI, next_day, 0.0, 0.0, True),
+        ],
+        """
+        visit_id string,
+        mmsi string,
+        processing_date date,
+        observed_duration_seconds double,
+        previous_day_seconds double,
+        is_closure_only boolean
+        """,
+    )
+
+    stops = spark.createDataFrame(
+        [("stop-1", MMSI, DAY, True, "IN_PORT")],
+        """
+        stop_id string,
+        mmsi string,
+        stop_start_date date,
+        is_qualified_stop boolean,
+        stop_location string
+        """,
+    )
+
+    stop_segments = spark.createDataFrame(
+        [
+            ("stop-1", MMSI, DAY, 300.0, 0.0, False),
+            ("stop-1", MMSI, next_day, 0.0, 0.0, True),
+        ],
+        """
+        stop_id string,
+        mmsi string,
+        processing_date date,
+        observed_duration_seconds double,
+        previous_day_seconds double,
+        is_closure_only boolean
+        """,
+    )
+
+    result = vessel_functions["build_session_activity"](
+        visit_segments, visits, stop_segments, stops
+    )
+
+    rows = result.collect()
+
+    assert len(rows) == 1
+    assert rows[0].processing_date == DAY
+    assert rows[0].mmsi == MMSI
+    assert rows[0].port_visit_count == 1
+    assert rows[0].stop_count == 1
+    assert rows[0].observed_port_seconds == 600.0
+    assert rows[0].stationary_seconds == 300.0
+    assert rows[0].qualified_in_port_stop_seconds == 300.0

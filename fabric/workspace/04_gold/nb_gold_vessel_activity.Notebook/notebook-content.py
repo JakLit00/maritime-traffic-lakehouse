@@ -290,6 +290,13 @@ def validate_vessel_base(frame, daily_reference):
 
     return metrics.asDict()
 
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
 # CELL ********************
 
 from functools import reduce
@@ -484,7 +491,7 @@ def build_session_activity(
         )
     )
 
-    return combined.groupBy(*DAILY_KEYS).agg(
+    aggregated = combined.groupBy(*DAILY_KEYS).agg(
         *[
             F.coalesce(
                 F.sum(name), F.lit(0).cast("long")
@@ -498,6 +505,13 @@ def build_session_activity(
             for name in SESSION_DURATIONS
         ],
     )
+
+    has_activity = reduce(
+        lambda left, right: left | right,
+        [F.col(name) != 0 for name in SESSION_METRICS],
+    )
+
+    return aggregated.filter(has_activity)
 
 
 def build_vessel_activity(base, session_activity):
@@ -576,6 +590,13 @@ def summarize_vessel_activity(frame):
             ]
         ],
     ).first()
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
 
 # CELL ********************
 
@@ -947,3 +968,10 @@ result["cleanup_warnings"] = cleanup_warnings
 print(json.dumps(result, indent=2))
 notebookutils.notebook.exit(json.dumps(result))
 
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
