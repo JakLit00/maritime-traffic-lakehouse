@@ -205,7 +205,10 @@ def test_native_notebook_metadata(path):
     assert metadata["metadata"]["displayName"] == path.parent.stem
 
 
-@pytest.mark.parametrize("name", ["pl_ingest_ais", "pl_ingest_ports"])
+@pytest.mark.parametrize(
+    "name",
+    ["pl_ingest_ais", "pl_ingest_ports", "pl_maritime_daily"],
+)
 def test_pipeline_definition(name):
     matches = list(NOTEBOOKS.rglob(f"{name}.DataPipeline/pipeline-content.json"))
     assert len(matches) == 1
@@ -219,3 +222,179 @@ def test_diagnostic_inventory():
         "nb_ais_source_validation",
         "nb_ports_source_validation",
     }
+
+def get_pipeline_properties(name):
+    path = (
+        NOTEBOOKS
+        / "05_pipelines"
+        / f"{name}.DataPipeline"
+        / "pipeline-content.json"
+    )
+
+    return json.loads(read_source(path))["properties"]
+
+
+def test_daily_pipeline_dependencies():
+    properties = get_pipeline_properties("pl_maritime_daily")
+    activities = properties["activities"]
+
+    expected = {
+        "validate_ais_preflight": set(),
+        "route_ais_ingestion": {"validate_ais_preflight"},
+        "load_bronze_ais": {"route_ais_ingestion"},
+        "silver_ais_positions": {"load_bronze_ais"},
+        "silver_vessels": {"silver_ais_positions"},
+        "silver_vessel_movements": {"silver_ais_positions"},
+        "silver_ais_port_matches": {"silver_vessel_movements"},
+        "silver_port_visits": {"silver_ais_port_matches"},
+        "silver_vessel_stops": {"silver_ais_port_matches"},
+        "gold_dimensions": {
+            "silver_vessels",
+            "silver_port_visits",
+            "silver_vessel_stops",
+        },
+        "gold_traffic_quality": {"gold_dimensions"},
+        "gold_vessel_activity": {"gold_traffic_quality"},
+        "gold_spatial_density": {"gold_traffic_quality"},
+        "gold_vessel_track": {"gold_traffic_quality"},
+        "gold_port_activity": {"gold_vessel_activity"},
+        "gold_port_visits": {"gold_port_activity"},
+    }
+
+    actual = {
+        activity["name"]: {
+            dependency["activity"]
+            for dependency in activity.get("dependsOn", [])
+        }
+        for activity in activities
+    }
+
+    assert len(activities) == 16
+    assert actual == expected
+    assert set(properties["parameters"]) == {
+        "processing_date",
+        "snapshot_date",
+        "calendar_year",
+    }
+
+    for activity in activities:
+        assert activity["type"] != "InvokePipeline"
+
+        for dependency in activity.get("dependsOn", []):
+            assert dependency["dependencyConditions"] == [
+                "Succeeded"
+            ]
+
+
+def test_daily_pipeline_session_tags():
+    properties = get_pipeline_properties("pl_maritime_daily")
+
+    def walk(activities):
+        for activity in activities:
+            yield activity
+
+            if activity["type"] == "Switch":
+                settings = activity["typeProperties"]
+
+                for case in settings["cases"]:
+                    yield from walk(case["activities"])
+
+                yield from walk(settings["defaultActivities"])
+
+    notebooks = [
+        activity
+        for activity in walk(properties["activities"])
+        if activity["type"] == "TridentNotebook"
+    ]
+
+    assert len(notebooks) == 16
+
+    assert all(
+        activity["typeProperties"]["sessionTag"]
+        == "maritime_processing"
+        for activity in notebooks
+    )
+
+
+def test_daily_ingestion_routing():
+    properties = get_pipeline_properties("pl_maritime_daily")
+
+    switch = next(
+        activity
+        for activity in properties["activities"]
+        if activity["name"] == "route_ais_ingestion"
+    )
+
+    settings = switch["typeProperties"]
+
+    cases = {
+        case["value"]: [
+            activity["name"]
+            for activity in case["activities"]
+        ]
+        for case in settings["cases"]
+    }
+
+    assert cases == {
+        "VALID": ["mark_ais_skipped"],
+        "MISSING": [
+            "copy_ais_file",
+            "validate_ais_postcopy",
+            "mark_ais_ingested",
+        ],
+    }
+
+    assert settings["defaultActivities"][0]["type"] == "Fail"
+    assert "ingestion_status" in properties["variables"]
+
+
+def test_ports_reference_pipeline():
+    properties = get_pipeline_properties("pl_ingest_ports")
+
+    activities = properties["activities"]
+
+    assert [activity["name"] for activity in activities] == [
+        "ingest_ports_snapshot",
+        "load_bronze_ports",
+        "silver_ports",
+    ]
+
+    for previous, current in zip(activities, activities[1:], strict=False):
+        assert current["dependsOn"] == [
+            {
+                "activity": previous["name"],
+                "dependencyConditions": ["Succeeded"],
+            }
+        ]
+
+@pytest.mark.parametrize(
+    ("row_count", "invalid_lineage", "load_count", "expected"),
+    [
+        (100, 0, 1, True),
+        (99, 0, 1, False),
+        (101, 0, 1, False),
+        (100, 1, 1, False),
+        (100, 0, 2, False),
+        (100, 0, 0, False),
+        (0, 0, 0, False),
+    ],
+)
+def test_bronze_batch_reuse_validation(
+    row_count,
+    invalid_lineage,
+    load_count,
+    expected,
+):
+    validate = load_function(
+        "nb_bronze_ais",
+        "is_valid_batch",
+        {},
+    )
+
+    summary = SimpleNamespace(
+        row_count=row_count,
+        invalid_lineage=invalid_lineage,
+        load_count=load_count,
+    )
+
+    assert validate(summary, 100) is expected
