@@ -65,6 +65,39 @@
             ]
           }
         ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "be0e5a64-4e5e-960e-4696-60cb611f16e4",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "snapshot_date": {
+              "value": {
+                "value": "@pipeline().parameters.snapshot_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "silver_ports",
+        "description": "Transform and validate the port reference snapshot.",
+        "dependsOn": [
+          {
+            "activity": "load_bronze_ports",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
       }
     ],
     "parameters": {

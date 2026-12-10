@@ -5,37 +5,6 @@
         "type": "InvokePipeline",
         "typeProperties": {
           "parameters": {
-            "snapshot_date": {
-              "value": "@pipeline().parameters.snapshot_date",
-              "type": "Expression"
-            },
-            "batch_size": {
-              "value": "@pipeline().parameters.batch_size",
-              "type": "Expression"
-            }
-          },
-          "waitOnCompletion": true,
-          "workspaceId": "00000000-0000-0000-0000-000000000000",
-          "pipelineId": "f617f3fd-7c9f-a32d-4405-af793c4c04ba",
-          "operationType": "InvokeFabricPipeline"
-        },
-        "externalReferences": {
-          "connection": "b7dd7aba-3a01-47bc-9b5b-d54d0dd59448"
-        },
-        "policy": {
-          "timeout": "0.01:00:00",
-          "retry": 0,
-          "retryIntervalInSeconds": 30,
-          "secureInput": false,
-          "secureOutput": false
-        },
-        "name": "ingest_ports",
-        "dependsOn": []
-      },
-      {
-        "type": "InvokePipeline",
-        "typeProperties": {
-          "parameters": {
             "processing_date": {
               "value": "@pipeline().parameters.processing_date",
               "type": "Expression"
@@ -59,40 +28,6 @@
         "name": "ingest_ais",
         "description": "Ingest and load the daily AIS dataset into Bronze.",
         "dependsOn": []
-      },
-      {
-        "type": "TridentNotebook",
-        "typeProperties": {
-          "notebookId": "be0e5a64-4e5e-960e-4696-60cb611f16e4",
-          "workspaceId": "00000000-0000-0000-0000-000000000000",
-          "parameters": {
-            "snapshot_date": {
-              "value": {
-                "value": "@pipeline().parameters.snapshot_date",
-                "type": "Expression"
-              },
-              "type": "string"
-            }
-          },
-          "sessionTag": "maritime_processing"
-        },
-        "policy": {
-          "timeout": "0.01:00:00",
-          "retry": 0,
-          "retryIntervalInSeconds": 30,
-          "secureInput": false,
-          "secureOutput": false
-        },
-        "name": "silver_ports",
-        "description": "Validate and transform port reference geometries.",
-        "dependsOn": [
-          {
-            "activity": "ingest_ports",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          }
-        ]
       },
       {
         "type": "TridentNotebook",
@@ -229,12 +164,6 @@
         "name": "silver_ais_port_matches",
         "description": "Match AIS observations to port geometries and classify spatial matches.",
         "dependsOn": [
-          {
-            "activity": "silver_ports",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          },
           {
             "activity": "silver_vessel_movements",
             "dependencyConditions": [
@@ -623,10 +552,6 @@
       "calendar_year": {
         "type": "int",
         "defaultValue": 2024
-      },
-      "batch_size": {
-        "type": "int",
-        "defaultValue": 3
       }
     }
   }
