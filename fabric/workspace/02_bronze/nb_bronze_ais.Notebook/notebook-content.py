@@ -27,6 +27,7 @@
 # PARAMETERS CELL ********************
 
 processing_date = "2024-07-15"
+force_reload = False
 
 # METADATA ********************
 
@@ -220,90 +221,106 @@ source_row_count = raw_df.count()
 if source_row_count == 0:
     raise RuntimeError("Cannot write an empty AIS batch")
 
-started_at = perf_counter()
 
-if spark.catalog.tableExists(target_table):
-    if spark.table(target_table).dtypes != bronze_df.dtypes:
+def summarize_bronze(frame):
+    daily = frame.filter(
+        F.col("processing_date") == F.lit(parsed_date)
+    )
+
+    invalid_lineage = (
+        ~F.col("batch_id").eqNullSafe(F.lit(batch_id))
+        | ~F.col("source_file").eqNullSafe(F.lit(source_file))
+        | ~F.col("source_content_md5").eqNullSafe(F.lit(source_md5))
+        | ~F.col("source_etag").eqNullSafe(F.lit(source_etag))
+        | F.col("bronze_loaded_at_utc").isNull()
+    )
+
+    return daily.agg(
+        F.count("*").alias("row_count"),
+        F.count_if(invalid_lineage).alias("invalid_lineage"),
+        F.count_distinct("bronze_loaded_at_utc").alias("load_count"),
+    ).first()
+
+
+def is_valid_batch(summary, expected_rows):
+    return (
+        summary.row_count == expected_rows
+        and summary.invalid_lineage == 0
+        and summary.load_count == 1
+    )
+
+
+table_exists = spark.catalog.tableExists(target_table)
+reuse_batch = False
+existing_summary = None
+
+if table_exists:
+    target_df = spark.table(target_table)
+
+    if target_df.dtypes != bronze_df.dtypes:
         raise RuntimeError("Target table schema mismatch")
 
-    # Replace only the selected source day to preserve other loaded batches.
-    (
-        bronze_df.write
-        .format("delta")
-        .mode("overwrite")
-        .option("replaceWhere", f"processing_date = '{processing_date}'")
-        .saveAsTable(target_table)
-    )
+    existing_summary = summarize_bronze(target_df)
 
-    write_mode = "REPLACE_DAY"
+    if existing_summary.row_count > 0 and not force_reload:
+        if not is_valid_batch(existing_summary, source_row_count):
+            raise RuntimeError(
+                "Existing Bronze batch validation failed"
+            )
+
+        reuse_batch = True
+
+started_at = perf_counter()
+
+if reuse_batch:
+    write_mode = "REUSE_BATCH"
+    write_duration = 0.0
+    summary = existing_summary
 
 else:
-    (
-        bronze_df.write
-        .format("delta")
-        .mode("errorifexists")
-        .saveAsTable(target_table)
-    )
+    if table_exists:
+        (
+            bronze_df.write
+            .format("delta")
+            .mode("overwrite")
+            .option(
+                "replaceWhere",
+                f"processing_date = '{processing_date}'",
+            )
+            .saveAsTable(target_table)
+        )
 
-    write_mode = "CREATE_TABLE"
+        write_mode = "REPLACE_DAY"
 
-write_duration = perf_counter() - started_at
+    else:
+        (
+            bronze_df.write
+            .format("delta")
+            .mode("errorifexists")
+            .saveAsTable(target_table)
+        )
+
+        write_mode = "CREATE_TABLE"
+
+    write_duration = perf_counter() - started_at
+    target_df = spark.table(target_table)
+
+    if target_df.dtypes != bronze_df.dtypes:
+        raise RuntimeError("Target table schema mismatch")
+
+    summary = summarize_bronze(target_df)
+
+if not is_valid_batch(summary, source_row_count):
+    raise RuntimeError("Bronze table validation failed")
+
+row_count = summary.row_count
 
 print(f"Target table: {target_table}")
 print(f"Processing date: {processing_date}")
 print(f"Source rows: {source_row_count:,}")
+print(f"Target rows: {row_count:,}")
 print(f"Write mode: {write_mode}")
 print(f"Write duration: {write_duration:.2f} s")
-print("Bronze write: PASS")
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-started_at = perf_counter()
-
-target_df = spark.table(target_table)
-
-if target_df.dtypes != bronze_df.dtypes:
-    raise RuntimeError("Target table schema mismatch")
-
-daily_df = target_df.filter(
-    F.col("processing_date") == F.lit(processing_date).cast("date")
-)
-
-summary = daily_df.agg(
-    F.count("*").alias("row_count"),
-    F.countDistinct("batch_id").alias("batch_count"),
-    F.min("batch_id").alias("stored_batch_id"),
-    F.countDistinct("source_file").alias("source_file_count"),
-    F.min("source_file").alias("stored_source_file"),
-).first()
-
-row_count = summary["row_count"]
-
-if row_count != source_row_count:
-    raise RuntimeError("Source and Bronze row counts differ")
-
-if summary["batch_count"] != 1 or summary["stored_batch_id"] != batch_id:
-    raise RuntimeError("Unexpected batch identity")
-
-if (
-    summary["source_file_count"] != 1
-    or summary["stored_source_file"] != source_file
-):
-    raise RuntimeError("Unexpected source file metadata")
-
-print(f"Source rows: {source_row_count:,}")
-print(f"Target rows: {row_count:,}")
-print(f"Target columns: {len(target_df.columns)}")
-print(f"Batch count: {summary['batch_count']}")
-print(f"Source file count: {summary['source_file_count']}")
-print(f"Validation duration: {perf_counter() - started_at:.2f} s")
 print("Bronze table validation: PASS")
 
 # METADATA ********************
