@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_gold_vessel_activity"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "c86865fc-08c3-a848-49fc-2b3e134b1a40"
+  }
+}
