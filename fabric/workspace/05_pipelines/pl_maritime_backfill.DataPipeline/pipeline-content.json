@@ -1,0 +1,237 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "Until",
+        "typeProperties": {
+          "expression": {
+            "value": "@or(variables('failed'),greater(ticks(variables('current_date')),ticks(pipeline().parameters.end_date)))",
+            "type": "Expression"
+          },
+          "timeout": "1.00:00:00",
+          "activities": [
+            {
+              "type": "InvokePipeline",
+              "typeProperties": {
+                "parameters": {
+                  "processing_date": {
+                    "value": "@variables('current_date')",
+                    "type": "Expression"
+                  },
+                  "snapshot_date": {
+                    "value": "@pipeline().parameters.snapshot_date",
+                    "type": "Expression"
+                  },
+                  "calendar_year": {
+                    "value": "@pipeline().parameters.calendar_year",
+                    "type": "Expression"
+                  }
+                },
+                "waitOnCompletion": true,
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "pipelineId": "bef2dbbe-7400-b44d-4d36-b029252cdaad",
+                "operationType": "InvokeFabricPipeline"
+              },
+              "externalReferences": {
+                "connection": "b7dd7aba-3a01-47bc-9b5b-d54d0dd59448"
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "invoke_maritime_daily",
+              "dependsOn": []
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "next_date",
+                "value": {
+                  "value": "@addDays(variables('current_date'),1,'yyyy-MM-dd')",
+                  "type": "Expression"
+                }
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "calculate_next_date",
+              "dependsOn": [
+                {
+                  "activity": "invoke_maritime_daily",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "current_date",
+                "value": {
+                  "value": "@variables('next_date')",
+                  "type": "Expression"
+                }
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "advance_current_date",
+              "dependsOn": [
+                {
+                  "activity": "calculate_next_date",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "failed",
+                "value": true
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "mark_failed",
+              "dependsOn": [
+                {
+                  "activity": "invoke_maritime_daily",
+                  "dependencyConditions": [
+                    "Failed"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "name": "process_date_range",
+        "dependsOn": [
+          {
+            "activity": "initialize_current_date",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@greater(ticks(pipeline().parameters.start_date),ticks(pipeline().parameters.end_date))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "Fail",
+              "typeProperties": {
+                "message": "Start date must not exceed end date.",
+                "errorCode": "INVALID_DATE_RANGE"
+              },
+              "name": "fail_invalid_date_range",
+              "dependsOn": []
+            }
+          ],
+          "ifFalseActivities": []
+        },
+        "name": "validate_date_range",
+        "dependsOn": []
+      },
+      {
+        "type": "SetVariable",
+        "typeProperties": {
+          "variableName": "current_date",
+          "value": {
+            "value": "@pipeline().parameters.start_date",
+            "type": "Expression"
+          }
+        },
+        "policy": {
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "initialize_current_date",
+        "dependsOn": [
+          {
+            "activity": "validate_date_range",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@variables('failed')",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "Fail",
+              "typeProperties": {
+                "message": {
+                  "value": "@concat('Backfill failed for processing date: ',variables('current_date'))",
+                  "type": "Expression"
+                },
+                "errorCode": "BACKFILL_FAILED"
+              },
+              "name": "fail_backfill",
+              "dependsOn": []
+            }
+          ],
+          "ifFalseActivities": []
+        },
+        "name": "check_backfill_status",
+        "dependsOn": [
+          {
+            "activity": "process_date_range",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "start_date": {
+        "type": "string",
+        "defaultValue": "2024-07-19"
+      },
+      "end_date": {
+        "type": "string",
+        "defaultValue": "2024-08-18"
+      },
+      "snapshot_date": {
+        "type": "string",
+        "defaultValue": "2026-12-08"
+      },
+      "calendar_year": {
+        "type": "int",
+        "defaultValue": 2024
+      }
+    },
+    "variables": {
+      "current_date": {
+        "type": "String"
+      },
+      "next_date": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "Boolean",
+        "defaultValue": false
+      }
+    }
+  }
+}
