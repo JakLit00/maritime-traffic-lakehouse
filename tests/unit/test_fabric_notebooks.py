@@ -4,6 +4,7 @@ import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -69,30 +70,75 @@ def test_notebook_inventory():
 @pytest.fixture
 def ais_validation(tmp_path):
     payload = b"example AIS content"
-    checksum = base64.b64encode(hashlib.md5(payload, usedforsecurity=False).digest()).decode(
-        "ascii"
-    )
+    checksum = base64.b64encode(
+        hashlib.md5(payload, usedforsecurity=False).digest()
+    ).decode("ascii")
+
     response = Mock()
     response.headers = {
         "Content-Length": str(len(payload)),
         "Content-MD5": checksum,
         "ETag": "test-etag",
     }
+
     file_path = tmp_path / "ais-2024-07-15.csv.zst"
+
+    def list_files(path):
+        return [
+            SimpleNamespace(
+                name=item.name,
+                size=item.stat().st_size,
+                isFile=item.is_file(),
+            )
+            for item in Path(path).iterdir()
+        ]
+
+    def copy_file(source, destination, recurse):
+        Path.from_uri(destination).write_bytes(
+            Path(source).read_bytes()
+        )
+        return True
+
+    def put_file(path, content, overwrite):
+        target = Path(path)
+
+        if target.exists() and not overwrite:
+            raise FileExistsError(target)
+
+        target.write_text(content, encoding="utf-8")
+        return True
+
+    fs = SimpleNamespace(
+        exists=Mock(side_effect=lambda path: Path(path).exists()),
+        ls=Mock(side_effect=list_files),
+        cp=Mock(side_effect=copy_file),
+        head=Mock(
+            side_effect=lambda path: Path(path).read_text(
+                encoding="utf-8"
+            )
+        ),
+        put=Mock(side_effect=put_file),
+    )
+
     namespace = {
         "file_path": file_path,
         "manifest_path": tmp_path / "manifest.json",
+        "landing_path": tmp_path,
         "file_name": file_path.name,
         "processing_date": "2024-07-15",
         "validation_mode": "preflight",
         "source_url": "https://example.com/ais.csv.zst",
         "requests": SimpleNamespace(head=Mock(return_value=response)),
+        "notebookutils": SimpleNamespace(fs=fs),
         "hashlib": hashlib,
         "base64": base64,
         "json": json,
         "datetime": datetime,
         "timezone": timezone,
+        "Path": Path,
+        "TemporaryDirectory": TemporaryDirectory,
     }
+
     return (
         load_function("nb_validate_ais_landing", "validate_landing", namespace),
         namespace,
@@ -129,6 +175,62 @@ def test_corrupted_ais_checksum(ais_validation):
         validate()
     assert not namespace["manifest_path"].exists()
 
+def test_ais_postcopy_after_missing_preflight(ais_validation):
+    validate, namespace, payload = ais_validation
+
+    assert validate()["status"] == "MISSING"
+
+    namespace["file_path"].write_bytes(payload)
+    namespace["validation_mode"] = "postcopy"
+
+    assert validate()["status"] == "VALID"
+    assert namespace["manifest_path"].exists()
+
+
+def test_ais_temporary_copy_failure(ais_validation):
+    validate, namespace, payload = ais_validation
+
+    namespace["file_path"].write_bytes(payload)
+
+    fs = namespace["notebookutils"].fs
+    fs.cp.side_effect = None
+    fs.cp.return_value = False
+
+    with pytest.raises(RuntimeError, match="Temporary AIS file copy failed"):
+        validate()
+
+    assert not namespace["manifest_path"].exists()
+
+
+def test_ais_file_size_mismatch(ais_validation):
+    validate, namespace, payload = ais_validation
+
+    namespace["file_path"].write_bytes(payload + b"x")
+
+    with pytest.raises(RuntimeError, match="File size validation failed"):
+        validate()
+
+    assert not namespace["manifest_path"].exists()
+
+
+def test_ais_manifest_mismatch(ais_validation):
+    validate, namespace, payload = ais_validation
+
+    namespace["file_path"].write_bytes(payload)
+
+    assert validate()["status"] == "VALID"
+
+    manifest_path = namespace["manifest_path"]
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["source_etag"] = "changed-etag"
+
+    manifest_path.write_text(
+        json.dumps(manifest),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(RuntimeError, match="Manifest mismatch: source_etag"):
+        validate()
 
 def test_incomplete_ports_snapshot(tmp_path):
     validate = load_function(
