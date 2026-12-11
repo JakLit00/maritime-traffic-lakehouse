@@ -110,6 +110,46 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "failed",
+                "value": true
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "mark_calculation_failed",
+              "dependsOn": [
+                {
+                  "activity": "calculate_next_date",
+                  "dependencyConditions": [
+                    "Failed"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "failed",
+                "value": true
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "mark_advance_failed",
+              "dependsOn": [
+                {
+                  "activity": "advance_current_date",
+                  "dependencyConditions": [
+                    "Failed"
+                  ]
+                }
+              ]
             }
           ]
         },
