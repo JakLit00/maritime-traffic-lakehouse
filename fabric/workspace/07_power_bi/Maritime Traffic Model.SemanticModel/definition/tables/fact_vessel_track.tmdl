@@ -1,0 +1,131 @@
+table fact_vessel_track
+	lineageTag: fdf1783e-09f0-4ccd-9c4d-38c825282ece
+	sourceLineageTag: [gold].[fact_vessel_track]
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 83092364-caf6-4d96-a013-c7915641dd43
+		sourceLineageTag: date_key
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column processing_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 57b2747b-9d34-4e38-b2b7-a1ad658c1b8b
+		sourceLineageTag: processing_date
+		summarizeBy: none
+		sourceColumn: processing_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column mmsi
+		dataType: string
+		lineageTag: 4b439a1b-c38e-4436-a680-e155e3bfec17
+		sourceLineageTag: mmsi
+		summarizeBy: none
+		sourceColumn: mmsi
+
+		annotation SummarizationSetBy = Automatic
+
+	column track_id
+		dataType: string
+		lineageTag: 69c6095a-2dad-4a95-870e-8ec21fcdb2c3
+		sourceLineageTag: track_id
+		summarizeBy: none
+		sourceColumn: track_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column track_start_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0e2722b3-1851-4d9d-a143-50b6d6e60f43
+		sourceLineageTag: track_start_utc
+		summarizeBy: none
+		sourceColumn: track_start_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column point_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 71a9e883-9e71-482c-b912-cd88cdcab1ab
+		sourceLineageTag: point_order
+		summarizeBy: sum
+		sourceColumn: point_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_hour_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 80868def-3c98-444f-927b-e376aeaa0adf
+		sourceLineageTag: event_hour_utc
+		summarizeBy: none
+		sourceColumn: event_hour_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 76b1c599-7c26-4a08-90c5-2b8f3691e633
+		sourceLineageTag: event_timestamp
+		summarizeBy: none
+		sourceColumn: event_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		lineageTag: 3529d138-57ec-4797-96c7-44a71fc102dc
+		sourceLineageTag: latitude
+		summarizeBy: sum
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		lineageTag: 544129e3-d3e7-4393-bed6-14cc923444ba
+		sourceLineageTag: longitude
+		summarizeBy: sum
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sog
+		dataType: double
+		lineageTag: b85d5fa8-680e-45cf-b7f2-e7038c75c247
+		sourceLineageTag: sog
+		summarizeBy: sum
+		sourceColumn: sog
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column batch_id
+		dataType: string
+		lineageTag: b0516d27-0b92-4fdf-9253-d4d367cf8ebc
+		sourceLineageTag: batch_id
+		summarizeBy: none
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_vessel_track = entity
+		mode: directLake
+		source
+			entityName: fact_vessel_track
+			schemaName: gold
+			expressionSource: 'DirectLake - maritime_lakehouse'
+

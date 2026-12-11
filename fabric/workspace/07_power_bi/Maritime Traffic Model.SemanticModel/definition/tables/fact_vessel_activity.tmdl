@@ -1,0 +1,307 @@
+table fact_vessel_activity
+	lineageTag: 00182585-7f31-4013-b3c7-02a47c7acd2e
+	sourceLineageTag: [gold].[fact_vessel_activity]
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 243dd6ca-5398-4342-a595-c2149b6109ff
+		sourceLineageTag: date_key
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column processing_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: bc80174e-6ae3-4bcb-8314-9c767838594e
+		sourceLineageTag: processing_date
+		summarizeBy: none
+		sourceColumn: processing_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column mmsi
+		dataType: string
+		lineageTag: 46315f85-181c-4bd8-b83d-98347cdd3c56
+		sourceLineageTag: mmsi
+		summarizeBy: none
+		sourceColumn: mmsi
+
+		annotation SummarizationSetBy = Automatic
+
+	column observation_count
+		dataType: int64
+		formatString: 0
+		lineageTag: a1bd8c06-4748-41dc-9f28-1d53af617c2d
+		sourceLineageTag: observation_count
+		summarizeBy: sum
+		sourceColumn: observation_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column sog_sum
+		dataType: double
+		lineageTag: dcb088ac-3390-4ea7-a5ea-d83d96674777
+		sourceLineageTag: sog_sum
+		summarizeBy: sum
+		sourceColumn: sog_sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sog_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 6fc0dd43-15dd-4f64-bd4a-afa505b70ce2
+		sourceLineageTag: sog_count
+		summarizeBy: sum
+		sourceColumn: sog_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column zero_sog_count
+		dataType: int64
+		formatString: 0
+		lineageTag: cc048b7f-449f-403e-83e2-13eaba35eb75
+		sourceLineageTag: zero_sog_count
+		summarizeBy: sum
+		sourceColumn: zero_sog_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_segment_count
+		dataType: int64
+		formatString: 0
+		lineageTag: bbc2a431-7eb4-485a-a61f-46ceae5026e3
+		sourceLineageTag: valid_segment_count
+		summarizeBy: sum
+		sourceColumn: valid_segment_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column observed_distance_nm
+		dataType: double
+		lineageTag: 09d3fc60-c0ed-4f2f-8cda-344c868ec4e7
+		sourceLineageTag: observed_distance_nm
+		summarizeBy: sum
+		sourceColumn: observed_distance_nm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valid_elapsed_seconds
+		dataType: double
+		lineageTag: 3f971061-88e1-4a0d-a1a0-c5102c865b81
+		sourceLineageTag: valid_elapsed_seconds
+		summarizeBy: sum
+		sourceColumn: valid_elapsed_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column matched_observations
+		dataType: int64
+		formatString: 0
+		lineageTag: 5cc3c481-1d08-4db9-91c1-997f0ea7f4df
+		sourceLineageTag: matched_observations
+		summarizeBy: sum
+		sourceColumn: matched_observations
+
+		annotation SummarizationSetBy = Automatic
+
+	column outside_port_observations
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e02bc22-372f-4a93-90b9-96b8c6be517b
+		sourceLineageTag: outside_port_observations
+		summarizeBy: sum
+		sourceColumn: outside_port_observations
+
+		annotation SummarizationSetBy = Automatic
+
+	column ambiguous_observations
+		dataType: int64
+		formatString: 0
+		lineageTag: 17965a74-f8bf-4c6d-bfd1-a58cc7ca2742
+		sourceLineageTag: ambiguous_observations
+		summarizeBy: sum
+		sourceColumn: ambiguous_observations
+
+		annotation SummarizationSetBy = Automatic
+
+	column daily_distinct_ports
+		dataType: int64
+		formatString: 0
+		lineageTag: aa0a1ad1-db1c-4258-8bb3-5927b8852f0e
+		sourceLineageTag: daily_distinct_ports
+		summarizeBy: sum
+		sourceColumn: daily_distinct_ports
+
+		annotation SummarizationSetBy = Automatic
+
+	column batch_id
+		dataType: string
+		lineageTag: 47b4c9d6-fc3d-4c89-af2e-2ad9052f4dfe
+		sourceLineageTag: batch_id
+		summarizeBy: none
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_snapshot_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6c11f15e-1d6d-4cb5-b20e-897c727e4224
+		sourceLineageTag: port_snapshot_date
+		summarizeBy: none
+		sourceColumn: port_snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column ports_batch_id
+		dataType: string
+		lineageTag: a918b1a7-da32-4400-a90e-5d42f262ab41
+		sourceLineageTag: ports_batch_id
+		summarizeBy: none
+		sourceColumn: ports_batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_visit_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 21df84b9-2bc7-417d-8d8e-df430d477ba4
+		sourceLineageTag: port_visit_count
+		summarizeBy: sum
+		sourceColumn: port_visit_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column qualified_port_visit_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a98ef2d-6f3e-48e2-b31c-53104f87bcef
+		sourceLineageTag: qualified_port_visit_count
+		summarizeBy: sum
+		sourceColumn: qualified_port_visit_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_entry_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 3de3e9c0-a17a-443a-bbce-5e8603df270f
+		sourceLineageTag: port_entry_count
+		summarizeBy: sum
+		sourceColumn: port_entry_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_exit_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 99745caa-a74a-4277-8473-2254d278ddac
+		sourceLineageTag: port_exit_count
+		summarizeBy: sum
+		sourceColumn: port_exit_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column stop_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 460c90d5-8281-4386-bb6d-f270458d5aa0
+		sourceLineageTag: stop_count
+		summarizeBy: sum
+		sourceColumn: stop_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column qualified_stop_count
+		dataType: int64
+		formatString: 0
+		lineageTag: faca4b39-979a-49e3-aae5-53d05e44d704
+		sourceLineageTag: qualified_stop_count
+		summarizeBy: sum
+		sourceColumn: qualified_stop_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column observed_port_seconds
+		dataType: double
+		lineageTag: 7098d020-fb42-4406-83f8-04ccd9986eab
+		sourceLineageTag: observed_port_seconds
+		summarizeBy: sum
+		sourceColumn: observed_port_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column qualified_port_seconds
+		dataType: double
+		lineageTag: f9c13d5b-2a13-4bbc-b4f9-18e07c063545
+		sourceLineageTag: qualified_port_seconds
+		summarizeBy: sum
+		sourceColumn: qualified_port_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column stationary_seconds
+		dataType: double
+		lineageTag: c9470580-eccc-4a2d-8993-6176f1fdb7b3
+		sourceLineageTag: stationary_seconds
+		summarizeBy: sum
+		sourceColumn: stationary_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column qualified_stop_seconds
+		dataType: double
+		lineageTag: d10fa021-d757-432f-8871-38cc51da491a
+		sourceLineageTag: qualified_stop_seconds
+		summarizeBy: sum
+		sourceColumn: qualified_stop_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column qualified_in_port_stop_seconds
+		dataType: double
+		lineageTag: b9665d99-81de-49ee-bf12-04fd0fbe57bc
+		sourceLineageTag: qualified_in_port_stop_seconds
+		summarizeBy: sum
+		sourceColumn: qualified_in_port_stop_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column qualified_outside_port_stop_seconds
+		dataType: double
+		lineageTag: 5b8a55f3-2416-4d20-a010-990f1984a581
+		sourceLineageTag: qualified_outside_port_stop_seconds
+		summarizeBy: sum
+		sourceColumn: qualified_outside_port_stop_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_vessel_activity = entity
+		mode: directLake
+		source
+			entityName: fact_vessel_activity
+			schemaName: gold
+			expressionSource: 'DirectLake - maritime_lakehouse'
+

@@ -1,0 +1,138 @@
+table dim_vessel
+	lineageTag: a457637f-f39f-487f-883b-d0b684169f63
+	sourceLineageTag: [gold].[dim_vessel]
+
+	column mmsi
+		dataType: string
+		lineageTag: 8ab63ce2-0f6b-4ee5-b832-3189f687d7c3
+		sourceLineageTag: mmsi
+		summarizeBy: none
+		sourceColumn: mmsi
+
+		annotation SummarizationSetBy = Automatic
+
+	column vessel_name
+		dataType: string
+		lineageTag: 7ca4c0d7-d629-4119-9b22-ca79f5b7ee1d
+		sourceLineageTag: vessel_name
+		summarizeBy: none
+		sourceColumn: vessel_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column imo
+		dataType: string
+		lineageTag: 64953afd-3857-4b96-805c-85d1fb952a7a
+		sourceLineageTag: imo
+		summarizeBy: none
+		sourceColumn: imo
+
+		annotation SummarizationSetBy = Automatic
+
+	column call_sign
+		dataType: string
+		lineageTag: 0966dc92-c8c3-4862-aa16-8c99271f8cf3
+		sourceLineageTag: call_sign
+		summarizeBy: none
+		sourceColumn: call_sign
+
+		annotation SummarizationSetBy = Automatic
+
+	column vessel_type
+		dataType: int64
+		formatString: 0
+		lineageTag: dc6cbf31-7211-4bf5-804f-f13d5fb207d2
+		sourceLineageTag: vessel_type
+		summarizeBy: sum
+		sourceColumn: vessel_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column length
+		dataType: double
+		lineageTag: 4d7f0f02-e8a4-46ef-80af-e270033e50d4
+		sourceLineageTag: length
+		summarizeBy: sum
+		sourceColumn: length
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column width
+		dataType: double
+		lineageTag: eec12b4e-554b-46f9-a7f9-f8366e428ab1
+		sourceLineageTag: width
+		summarizeBy: sum
+		sourceColumn: width
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column vessel_type_group
+		dataType: string
+		lineageTag: c0e90084-2f08-49c0-90c4-3bbe55b8f713
+		sourceLineageTag: vessel_type_group
+		summarizeBy: none
+		sourceColumn: vessel_type_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_seen_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 502e0297-5feb-47f2-8794-640c93759dd7
+		sourceLineageTag: first_seen_utc
+		summarizeBy: none
+		sourceColumn: first_seen_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_seen_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6d09d05a-5268-4b7b-9eb9-84991dcb63d5
+		sourceLineageTag: last_seen_utc
+		summarizeBy: none
+		sourceColumn: last_seen_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column representative_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 7abdd900-e8dc-4fb5-a1b0-8ab627c6ac7f
+		sourceLineageTag: representative_date
+		summarizeBy: none
+		sourceColumn: representative_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column representative_seen_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6d36cf5f-e3c4-42d2-92e4-186e051253c6
+		sourceLineageTag: representative_seen_utc
+		summarizeBy: none
+		sourceColumn: representative_seen_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_static_attribute_conflict
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 164878f5-dc4b-4320-ba17-5c2089f89ad2
+		sourceLineageTag: has_static_attribute_conflict
+		summarizeBy: none
+		sourceColumn: has_static_attribute_conflict
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_vessel = entity
+		mode: directLake
+		source
+			entityName: dim_vessel
+			schemaName: gold
+			expressionSource: 'DirectLake - maritime_lakehouse'
+
