@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Maritime Traffic Model"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7005bcba-f7d7-a851-47d8-4d3444ca470a"
+  }
+}

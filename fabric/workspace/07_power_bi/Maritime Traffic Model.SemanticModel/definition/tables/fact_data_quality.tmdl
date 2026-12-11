@@ -1,0 +1,427 @@
+/// Daily AIS validation and processing quality metrics.
+table fact_data_quality
+	lineageTag: 2edd57cd-366c-44a0-b11d-e3b06ba9cbb1
+	sourceLineageTag: [gold].[fact_data_quality]
+
+	/// Raw source rows.
+	measure 'Source Rows' = SUM ( 'fact_data_quality'[source_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: 1170a7e7-9fbf-409a-80d8-e9c84890549a
+
+	/// Accepted AIS positions.
+	measure 'Accepted Rows' = SUM ( 'fact_data_quality'[accepted_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: ccf13872-89d8-43f9-b079-10029972423a
+
+	/// Removed duplicate observations.
+	measure 'Duplicate Rows' = SUM ( 'fact_data_quality'[duplicate_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: ca8d072c-fa71-4949-90f8-28e7556c85e0
+
+	/// Excluded conflicting position observations.
+	measure 'Conflicting Positions' = SUM ( 'fact_data_quality'[conflicting_position_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: b9bc1c3b-7b39-4f99-868e-334d5c162fa3
+
+	/// Rows failing mandatory field validation.
+	measure 'Invalid Required Rows' = SUM ( 'fact_data_quality'[invalid_required_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: ca8cd732-6aa3-431d-91c3-3999335a080c
+
+	/// Accepted observations with missing speed.
+	measure 'Missing SOG' = SUM ( 'fact_data_quality'[missing_sog_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: a82dffb6-a09d-4a33-9413-045d886d4274
+
+	/// Accepted observations with missing course.
+	measure 'Missing COG' = SUM ( 'fact_data_quality'[missing_cog_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: 410831eb-d53f-458f-a949-6562349d5d8f
+
+	/// Accepted observations with missing heading.
+	measure 'Missing Heading' = SUM ( 'fact_data_quality'[missing_heading_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: 051f37b4-9f56-44d3-829f-3b3dbecda753
+
+	/// Accepted observations associated with valid movement segments.
+	measure 'Quality Valid Segments' = SUM ( 'fact_data_quality'[valid_segment_count] )
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: c7e7496f-73f2-4b94-b151-2795f09954cd
+
+	/// Observations without a previous position.
+	measure 'No Previous Position' = SUM ( 'fact_data_quality'[no_previous_position_count] )
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: 4f731085-6fa7-4f5c-a39e-01f29b2e31ca
+
+	/// Segments with invalid time intervals.
+	measure 'Invalid Intervals' = SUM ( 'fact_data_quality'[invalid_interval_count] )
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: 22a07a20-8d74-44ac-861f-0ba2689a1373
+
+	/// Segments exceeding the maximum time gap.
+	measure 'Time Gaps' = SUM ( 'fact_data_quality'[time_gap_count] )
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: 0ac25fd5-3781-4ecc-a525-a86f48c88b1d
+
+	/// Segments exceeding the permitted movement speed.
+	measure 'Excessive Speed Segments' = SUM ( 'fact_data_quality'[excessive_speed_count] )
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: 293bda05-6214-4021-8701-873cc91b400a
+
+	/// Accepted rows as a share of raw source rows.
+	measure 'Acceptance Rate' = DIVIDE ( [Accepted Rows], [Source Rows] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+		lineageTag: e1529ecc-194d-4470-8c24-33b30673a05a
+
+	/// Raw rows excluded during position validation.
+	measure 'Rejected Rows' = [Source Rows] - [Accepted Rows]
+		formatString: #,##0
+		displayFolder: Data Quality
+		lineageTag: 6732ed3f-4d44-4917-94ae-8ae977bfdc25
+
+	/// Excluded rows as a share of raw source rows.
+	measure 'Rejection Rate' = DIVIDE ( [Rejected Rows], [Source Rows] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+		lineageTag: e9409bf0-53a6-4f8c-8de9-c32e8a1abc14
+
+	/// Share of accepted observations missing SOG.
+	measure 'Missing SOG Rate' = DIVIDE ( [Missing SOG], [Accepted Rows] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+		lineageTag: 54881583-9b64-49f3-b73c-51671c3c632a
+
+	/// Share of accepted observations missing COG.
+	measure 'Missing COG Rate' = DIVIDE ( [Missing COG], [Accepted Rows] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+		lineageTag: 2a02da28-ab72-43b3-881f-1c090b61b1b5
+
+	/// Share of accepted observations missing Heading.
+	measure 'Missing Heading Rate' = DIVIDE ( [Missing Heading], [Accepted Rows] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+		lineageTag: dcd5eea0-ee23-4320-a530-20deebf6299b
+
+	/// Share of accepted positions associated with valid segments.
+	measure 'Valid Segment Rate' = DIVIDE ( [Quality Valid Segments], [Accepted Rows] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+		lineageTag: 6296ff09-4935-46a7-b4e6-d71586d38dd9
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 63c381ab-f2ed-4b2f-b938-e2ca66cbd5d6
+		sourceLineageTag: date_key
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column processing_date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 1335d714-dbd9-4859-96b6-8c9d06b3e3b5
+		sourceLineageTag: processing_date
+		summarizeBy: none
+		sourceColumn: processing_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column batch_id
+		dataType: string
+		isHidden
+		lineageTag: 063c32df-b7f1-4097-a261-182970947e4b
+		sourceLineageTag: batch_id
+		summarizeBy: none
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_snapshot_date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 91471344-f67d-4606-9717-661ff43a52df
+		sourceLineageTag: port_snapshot_date
+		summarizeBy: none
+		sourceColumn: port_snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column ports_batch_id
+		dataType: string
+		isHidden
+		lineageTag: f3ad1719-57e1-42df-b233-b37bdda8e85c
+		sourceLineageTag: ports_batch_id
+		summarizeBy: none
+		sourceColumn: ports_batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 381e7c04-6e80-4699-9b74-c4200dffd98c
+		sourceLineageTag: source_rows
+		summarizeBy: none
+		sourceColumn: source_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column accepted_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b69c2888-f5b1-4d8f-bb1a-13d160c66114
+		sourceLineageTag: accepted_rows
+		summarizeBy: none
+		sourceColumn: accepted_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column duplicate_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b052a96d-3631-4514-b99a-3ac25150a98a
+		sourceLineageTag: duplicate_rows
+		summarizeBy: none
+		sourceColumn: duplicate_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column conflicting_position_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9d3c980f-89e0-4792-bddc-02db7271c53a
+		sourceLineageTag: conflicting_position_rows
+		summarizeBy: none
+		sourceColumn: conflicting_position_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column invalid_required_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 774710c3-0908-4f1e-bb63-c51844cb4c7b
+		sourceLineageTag: invalid_required_rows
+		summarizeBy: none
+		sourceColumn: invalid_required_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column invalid_mmsi_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e31b3f75-4e23-42a7-8412-ff915fabc59e
+		sourceLineageTag: invalid_mmsi_rows
+		summarizeBy: none
+		sourceColumn: invalid_mmsi_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column invalid_timestamp_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1c2d5ae3-97d9-41ec-9eaa-6456bedbc2c7
+		sourceLineageTag: invalid_timestamp_rows
+		summarizeBy: none
+		sourceColumn: invalid_timestamp_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_mismatch_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dccb38d6-51ec-4d98-abb6-758e5ff9b079
+		sourceLineageTag: date_mismatch_rows
+		summarizeBy: none
+		sourceColumn: date_mismatch_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column invalid_coordinates_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cfa83cc3-7422-4fc1-9fd1-77b66fef39c9
+		sourceLineageTag: invalid_coordinates_rows
+		summarizeBy: none
+		sourceColumn: invalid_coordinates_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column missing_sog_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0f0edf74-13c0-4fb7-a36e-8a2d8034bdf3
+		sourceLineageTag: missing_sog_rows
+		summarizeBy: none
+		sourceColumn: missing_sog_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column missing_cog_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d7041309-49a7-475c-80e5-b890f53109ca
+		sourceLineageTag: missing_cog_rows
+		summarizeBy: none
+		sourceColumn: missing_cog_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column missing_heading_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d0953ec4-db5d-4ce6-a2ef-5ba90f44326b
+		sourceLineageTag: missing_heading_rows
+		summarizeBy: none
+		sourceColumn: missing_heading_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column zero_sog_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f5cecc43-a93b-4604-bcdf-f514acab608f
+		sourceLineageTag: zero_sog_rows
+		summarizeBy: none
+		sourceColumn: zero_sog_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column high_speed_rows
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 385a1b9b-5fae-482d-8532-8c9f1ad6c376
+		sourceLineageTag: high_speed_rows
+		summarizeBy: none
+		sourceColumn: high_speed_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_segment_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: efde11ce-fd4a-407b-b6da-e7af8ee960db
+		sourceLineageTag: valid_segment_count
+		summarizeBy: none
+		sourceColumn: valid_segment_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column no_previous_position_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a32abdb9-693f-4988-bc4b-7fccb1fd2adf
+		sourceLineageTag: no_previous_position_count
+		summarizeBy: none
+		sourceColumn: no_previous_position_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column invalid_interval_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5a53098d-794d-4c40-aab3-60968dae9c90
+		sourceLineageTag: invalid_interval_count
+		summarizeBy: none
+		sourceColumn: invalid_interval_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_gap_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: da3495ab-58a9-4e11-b707-8732c5188339
+		sourceLineageTag: time_gap_count
+		summarizeBy: none
+		sourceColumn: time_gap_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column excessive_speed_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d65c3619-0a9c-43f9-831c-440b6575acfa
+		sourceLineageTag: excessive_speed_count
+		summarizeBy: none
+		sourceColumn: excessive_speed_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column matched_observations
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 78b8a406-a660-4c6b-a9bf-82260bc7fd04
+		sourceLineageTag: matched_observations
+		summarizeBy: none
+		sourceColumn: matched_observations
+
+		annotation SummarizationSetBy = Automatic
+
+	column outside_port_observations
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aa482382-64b6-438a-8342-75d907436536
+		sourceLineageTag: outside_port_observations
+		summarizeBy: none
+		sourceColumn: outside_port_observations
+
+		annotation SummarizationSetBy = Automatic
+
+	column ambiguous_observations
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ef8533fb-5764-496f-b8bd-7d276cd3b9f7
+		sourceLineageTag: ambiguous_observations
+		summarizeBy: none
+		sourceColumn: ambiguous_observations
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_data_quality = entity
+		mode: directLake
+		source
+			entityName: fact_data_quality
+			schemaName: gold
+			expressionSource: 'DirectLake - maritime_lakehouse'
+

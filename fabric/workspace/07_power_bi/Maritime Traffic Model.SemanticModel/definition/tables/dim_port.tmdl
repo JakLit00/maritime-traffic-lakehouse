@@ -1,0 +1,107 @@
+/// One row per NOAA port delineation feature.
+table dim_port
+	lineageTag: ddf4541b-2d69-4dfa-aeec-6639b9083857
+	sourceLineageTag: [gold].[dim_port]
+
+	measure 'Port Name' =
+			
+			SELECTEDVALUE (
+			    'dim_port'[port_name],
+			    "Multiple ports"
+			)
+		lineageTag: 5342d581-a9b3-48f9-90e2-44de1c4f12c2
+
+		changedProperty = Name
+
+	column port_id
+		dataType: string
+		isHidden
+		lineageTag: 636b8919-4888-48dc-a10c-bb482e9fb8ca
+		sourceLineageTag: port_id
+		summarizeBy: none
+		sourceColumn: port_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_name
+		dataType: string
+		lineageTag: 08c580c6-a1fd-4209-b3e9-933f8bde1a0f
+		sourceLineageTag: port_name
+		summarizeBy: none
+		sourceColumn: port_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 6ae06017-0ea5-4158-996d-03b4114abe12
+		sourceLineageTag: region
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		formatString: 0.00000
+		lineageTag: 9fd35de4-4402-4655-a5c4-31f2cd034e2a
+		sourceLineageTag: latitude
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		formatString: 0.00000
+		lineageTag: b81c38ad-bc9f-43ca-bbfb-513fe0aa8bf5
+		sourceLineageTag: longitude
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d7cae3a7-3fc2-4ee6-bcc0-0482554e5503
+		sourceLineageTag: snapshot_date
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column geometry_repaired
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 3721c240-2b83-48dc-818d-136fb3c52fac
+		sourceLineageTag: geometry_repaired
+		summarizeBy: none
+		sourceColumn: geometry_repaired
+
+		annotation SummarizationSetBy = Automatic
+
+	column ports_batch_id
+		dataType: string
+		isHidden
+		lineageTag: 92ba277e-fa11-40d3-8cab-6e2bfaae5970
+		sourceLineageTag: ports_batch_id
+		summarizeBy: none
+		sourceColumn: ports_batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_port = entity
+		mode: directLake
+		source
+			entityName: dim_port
+			schemaName: gold
+			expressionSource: 'DirectLake - maritime_lakehouse'
+

@@ -1,0 +1,277 @@
+/// Daily activity aggregates per port.
+table fact_port_activity
+	lineageTag: 3e4c83f6-7722-4081-97e3-44005d61e758
+	sourceLineageTag: [gold].[fact_port_activity]
+
+	/// Distinct ports with unambiguous AIS observations.
+	measure 'Active Ports' = CALCULATE ( DISTINCTCOUNT ( 'fact_port_activity'[port_id] ), KEEPFILTERS ( 'fact_port_activity'[matched_observations] > 0 ) )
+		formatString: #,##0
+		displayFolder: Port Activity
+		lineageTag: b2ce6f63-b6c2-45cb-a274-a224b63583e4
+
+	/// Unambiguous observations assigned to ports.
+	measure 'Port Observations' = SUM ( 'fact_port_activity'[matched_observations] )
+		formatString: #,##0
+		displayFolder: Port Activity
+		lineageTag: 0d15b384-f89f-4b58-bc42-0348fb02a8cb
+
+	/// Port visits assigned to their start date.
+	measure 'Port Visits' = SUM ( 'fact_port_activity'[port_visit_count] )
+		formatString: #,##0
+		displayFolder: Port Activity
+		lineageTag: 40df5819-cb32-4b54-8e7c-86f8a03e8ed9
+
+	/// Port visits meeting the minimum duration threshold.
+	measure 'Qualified Port Visits' = SUM ( 'fact_port_activity'[qualified_port_visit_count] )
+		formatString: #,##0
+		displayFolder: Port Activity
+		lineageTag: 16d06da5-831c-4301-8767-f451dec08f03
+
+	/// Port entries supported by observed transition evidence.
+	measure 'Observed Port Entries' = SUM ( 'fact_port_activity'[port_entry_count] )
+		formatString: #,##0
+		displayFolder: Port Activity
+		lineageTag: 4c7bb232-0ab3-46e3-8bc9-6ac4c39d1819
+
+	/// Port exits supported by observed transition evidence.
+	measure 'Observed Port Exits' = SUM ( 'fact_port_activity'[port_exit_count] )
+		formatString: #,##0
+		displayFolder: Port Activity
+		lineageTag: 18be5c3f-74db-448e-afc5-12a5a7997056
+
+	/// Stop sessions classified as in-port.
+	measure 'In-Port Stops' = SUM ( 'fact_port_activity'[in_port_stop_count] )
+		formatString: #,##0
+		displayFolder: Port Activity
+		lineageTag: 0a8c0ea0-2aec-4603-8f30-5f38320ac545
+
+	/// Qualified stop sessions classified as in-port.
+	measure 'Qualified In-Port Stops' = SUM ( 'fact_port_activity'[qualified_in_port_stop_count] )
+		formatString: #,##0
+		displayFolder: Port Activity
+		lineageTag: 9f844610-2afc-4d68-8d0e-a2f70d22b06a
+
+	/// Observed vessel-hours inside ports allocated by day.
+	measure 'Port Occupancy Hours' = SUM ( 'fact_port_activity'[observed_port_seconds] ) / 3600
+		formatString: #,##0.0
+		displayFolder: Port Activity
+		lineageTag: b15708db-2ed8-4fa8-aae1-ad4028cdf5ea
+
+	/// Observed hours from qualified port visits allocated by day.
+	measure 'Qualified Port Hours' = SUM ( 'fact_port_activity'[qualified_port_seconds] ) / 3600
+		formatString: #,##0.0
+		displayFolder: Port Activity
+		lineageTag: 220519cb-61d9-4929-bec4-063a62f215c4
+
+	/// Qualified in-port stop duration allocated by day.
+	measure 'Port Qualified Stop Hours' = SUM ( 'fact_port_activity'[qualified_in_port_stop_seconds] ) / 3600
+		formatString: #,##0.0
+		displayFolder: Port Activity
+		lineageTag: 2e38ebea-89da-4370-8157-52dc0e1c7fa3
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a33ae102-a684-4f32-b91c-8c245d868c47
+		sourceLineageTag: date_key
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column processing_date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: ad08ef54-2532-4686-8338-1c9610c09e5d
+		sourceLineageTag: processing_date
+		summarizeBy: none
+		sourceColumn: processing_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_id
+		dataType: string
+		isHidden
+		lineageTag: 087d7a10-b2ae-451c-9eb1-3189f296d15c
+		sourceLineageTag: port_id
+		summarizeBy: none
+		sourceColumn: port_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column matched_observations
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 92d48ca4-e8c5-4998-bf05-9cea72832971
+		sourceLineageTag: matched_observations
+		summarizeBy: none
+		sourceColumn: matched_observations
+
+		annotation SummarizationSetBy = Automatic
+
+	column daily_unique_vessels
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 98e5ac40-e867-45a5-b2e8-0ed51ac5bd0f
+		sourceLineageTag: daily_unique_vessels
+		summarizeBy: none
+		sourceColumn: daily_unique_vessels
+
+		annotation SummarizationSetBy = Automatic
+
+	column batch_id
+		dataType: string
+		isHidden
+		lineageTag: 560ef95e-73c5-4b55-bbd5-596d3d6ccce7
+		sourceLineageTag: batch_id
+		summarizeBy: none
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_snapshot_date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 3ec5adae-e57c-4f6e-970b-7eb4fee2cf90
+		sourceLineageTag: port_snapshot_date
+		summarizeBy: none
+		sourceColumn: port_snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column ports_batch_id
+		dataType: string
+		isHidden
+		lineageTag: 32822166-1c1a-42f1-82c8-b5b4733ca771
+		sourceLineageTag: ports_batch_id
+		summarizeBy: none
+		sourceColumn: ports_batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_visit_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0c00c28f-cd43-4e8b-be4d-a18c2ab17d7b
+		sourceLineageTag: port_visit_count
+		summarizeBy: none
+		sourceColumn: port_visit_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column qualified_port_visit_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 284ea745-1556-4b08-baf7-b8425fac4ca9
+		sourceLineageTag: qualified_port_visit_count
+		summarizeBy: none
+		sourceColumn: qualified_port_visit_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_entry_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 042e76c1-e68b-42ea-8656-99cd62af2634
+		sourceLineageTag: port_entry_count
+		summarizeBy: none
+		sourceColumn: port_entry_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_exit_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 00c3ff31-17fd-4718-a516-006a468f16ca
+		sourceLineageTag: port_exit_count
+		summarizeBy: none
+		sourceColumn: port_exit_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column in_port_stop_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e14000b7-bdc7-4abd-a6c1-4d15187c70a4
+		sourceLineageTag: in_port_stop_count
+		summarizeBy: none
+		sourceColumn: in_port_stop_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column qualified_in_port_stop_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a6c8fad6-52df-41d1-a3ad-00723826bc94
+		sourceLineageTag: qualified_in_port_stop_count
+		summarizeBy: none
+		sourceColumn: qualified_in_port_stop_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column observed_port_seconds
+		dataType: double
+		isHidden
+		lineageTag: f72d14ca-032b-4a81-9cf6-5d20aea1c547
+		sourceLineageTag: observed_port_seconds
+		summarizeBy: none
+		sourceColumn: observed_port_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column qualified_port_seconds
+		dataType: double
+		isHidden
+		lineageTag: cf277429-6d3d-4154-82cf-1723a8c2ee06
+		sourceLineageTag: qualified_port_seconds
+		summarizeBy: none
+		sourceColumn: qualified_port_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column in_port_stop_seconds
+		dataType: double
+		isHidden
+		lineageTag: 8a85b03a-cf48-4ee5-b9ab-99c9fb951715
+		sourceLineageTag: in_port_stop_seconds
+		summarizeBy: none
+		sourceColumn: in_port_stop_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column qualified_in_port_stop_seconds
+		dataType: double
+		isHidden
+		lineageTag: ca926232-376b-4362-b11b-c65b6ba3df1b
+		sourceLineageTag: qualified_in_port_stop_seconds
+		summarizeBy: none
+		sourceColumn: qualified_in_port_stop_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_port_activity = entity
+		mode: directLake
+		source
+			entityName: fact_port_activity
+			schemaName: gold
+			expressionSource: 'DirectLake - maritime_lakehouse'
+

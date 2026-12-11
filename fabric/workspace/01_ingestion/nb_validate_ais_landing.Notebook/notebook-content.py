@@ -16,6 +16,10 @@
 # META           "id": "1e5f49e5-6dc5-4e7e-850e-f38de8204faa"
 # META         }
 # META       ]
+# META     },
+# META     "environment": {
+# META       "environmentId": "9f78aa10-4916-b44f-4155-d408e84faffc",
+# META       "workspaceId": "00000000-0000-0000-0000-000000000000"
 # META     }
 # META   }
 # META }
@@ -40,6 +44,7 @@ import json
 
 from datetime import date, datetime, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import requests
 
@@ -58,15 +63,14 @@ source_url = (
     f"{file_name}"
 )
 
-landing_path = Path(
-    f"/lakehouse/default/Files/landing/ais/"
+landing_path = (
+    f"Files/landing/ais/"
     f"year={parsed_date:%Y}/month={parsed_date:%m}/day={parsed_date:%d}"
 )
 
-file_path = landing_path / file_name
-manifest_path = landing_path / "manifest.json"
+file_path = f"{landing_path}/{file_name}"
+manifest_path = f"{landing_path}/manifest.json"
 
-# Prevent processing against an incorrectly attached lakehouse.
 context = notebookutils.runtime.context
 
 if (
@@ -85,9 +89,10 @@ if (
 # CELL ********************
 
 def validate_landing():
-    # Only preflight may report a missing file as a valid routing outcome.
-    if not file_path.exists():
-        if manifest_path.exists():
+    fs = notebookutils.fs
+
+    if not fs.exists(file_path):
+        if fs.exists(manifest_path):
             raise RuntimeError("Manifest exists but source file is missing")
 
         if validation_mode == "postcopy":
@@ -112,17 +117,35 @@ def validate_landing():
     if not source_md5 or not source_etag:
         raise RuntimeError("Required source metadata is missing")
 
-    file_size = file_path.stat().st_size
+    files = [
+        item
+        for item in fs.ls(landing_path)
+        if item.name == file_name and item.isFile
+    ]
+
+    if len(files) != 1:
+        raise RuntimeError("Expected exactly one AIS source file")
+
+    file_size = files[0].size
 
     if file_size != source_size:
         raise RuntimeError("File size validation failed")
 
-    # Match the upstream checksum for transfer integrity, not authentication.
     checksum = hashlib.md5(usedforsecurity=False)
 
-    with file_path.open("rb") as file:
-        while chunk := file.read(8 * 1024 * 1024):
-            checksum.update(chunk)
+    # Bypass the cached Lakehouse mount.
+    with TemporaryDirectory() as temp_dir:
+        local_file = Path(temp_dir) / file_name
+
+        if not fs.cp(file_path, local_file.as_uri(), False):
+            raise RuntimeError("Temporary AIS file copy failed")
+
+        if local_file.stat().st_size != source_size:
+            raise RuntimeError("Temporary file size mismatch")
+
+        with local_file.open("rb") as file:
+            while chunk := file.read(8 * 1024 * 1024):
+                checksum.update(chunk)
 
     destination_md5 = base64.b64encode(
         checksum.digest()
@@ -142,11 +165,9 @@ def validate_landing():
         "source_last_modified": response.headers.get("Last-Modified"),
     }
 
-    # Reject upstream changes instead of silently replacing a validated source version.
-    if manifest_path.exists():
-        existing = json.loads(
-            manifest_path.read_text(encoding="utf-8")
-        )
+    # Reject upstream changes to an already validated source version.
+    if fs.exists(manifest_path):
+        existing = json.loads(fs.head(manifest_path))
 
         for key, value in metadata.items():
             if existing.get(key) != value:
@@ -156,10 +177,12 @@ def validate_landing():
             timezone.utc
         ).isoformat()
 
-        manifest_path.write_text(
+        if not fs.put(
+            manifest_path,
             json.dumps(metadata, indent=2),
-            encoding="utf-8",
-        )
+            False,
+        ):
+            raise RuntimeError("Manifest write failed")
 
     return {
         "status": "VALID",

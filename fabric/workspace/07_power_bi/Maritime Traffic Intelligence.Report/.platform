@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Maritime Traffic Intelligence"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "fad037b5-a50b-8867-4e00-03aff3ede57e"
+  }
+}

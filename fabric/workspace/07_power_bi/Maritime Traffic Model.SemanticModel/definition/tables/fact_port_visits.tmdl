@@ -1,0 +1,279 @@
+/// One row per consolidated observed port visit.
+table fact_port_visits
+	lineageTag: 9b617c74-7b91-4d77-b3fb-4ea0371435ee
+	sourceLineageTag: [gold].[fact_port_visits]
+
+	/// Consolidated visit records filtered by visit start date.
+	measure 'Visit Records' = COUNTROWS ( 'fact_port_visits' )
+		formatString: #,##0
+		displayFolder: Visit Details
+		lineageTag: 7d50eb7a-6f43-42bd-be63-caf52753cb9d
+
+	/// Qualified visits filtered by visit start date.
+	measure 'Qualified Visit Records' = CALCULATE ( [Visit Records], KEEPFILTERS ( 'fact_port_visits'[is_qualified_visit] = TRUE () ) )
+		formatString: #,##0
+		displayFolder: Visit Details
+		lineageTag: d90d7bc7-ee19-41db-94eb-4b6fd1e06264
+
+	/// Observed visits spanning multiple days.
+	measure 'Cross-Day Visits' = CALCULATE ( [Visit Records], KEEPFILTERS ( 'fact_port_visits'[is_cross_day] = TRUE () ) )
+		formatString: #,##0
+		displayFolder: Visit Details
+		lineageTag: e93847a9-bbcd-4c11-be34-6d511d5ba8fe
+
+	/// Visits open at the latest processed observation boundary.
+	measure 'Open Visits' = CALCULATE ( [Visit Records], KEEPFILTERS ( 'fact_port_visits'[visit_status] = "OPEN_AT_BOUNDARY" ) )
+		formatString: #,##0
+		displayFolder: Visit Details
+		lineageTag: f0d69d04-9e97-469a-ad4c-0bd8f33f3734
+
+	/// Mean full observed duration of qualified visits by start date.
+	measure 'Average Qualified Visit Hours' = CALCULATE ( AVERAGE ( 'fact_port_visits'[observed_duration_seconds] ), KEEPFILTERS ( 'fact_port_visits'[is_qualified_visit] = TRUE () ) ) / 3600
+		formatString: #,##0.0
+		displayFolder: Visit Details
+		lineageTag: 37dbd280-220b-4b91-98d8-dce2ae3ca2fa
+
+	column visit_id
+		dataType: string
+		lineageTag: 14cab73e-32c6-4866-a713-e9b738f5c4ff
+		sourceLineageTag: visit_id
+		summarizeBy: none
+		sourceColumn: visit_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column mmsi
+		dataType: string
+		isHidden
+		lineageTag: 9c8ad1a4-4120-473b-a67d-759abc342838
+		sourceLineageTag: mmsi
+		summarizeBy: none
+		sourceColumn: mmsi
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_id
+		dataType: string
+		isHidden
+		lineageTag: be3ba27c-850c-44a9-a093-c710b9a744ce
+		sourceLineageTag: port_id
+		summarizeBy: none
+		sourceColumn: port_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1124ec3a-650e-4618-bb29-5684714b5469
+		sourceLineageTag: date_key
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_seen_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 89f785ed-fa2a-42ff-9f39-e9d178fbc568
+		sourceLineageTag: last_seen_date_key
+		summarizeBy: none
+		sourceColumn: last_seen_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column visit_start_date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 1f130bba-b67d-48cf-bdc8-c1250d4a5f22
+		sourceLineageTag: visit_start_date
+		summarizeBy: none
+		sourceColumn: visit_start_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_seen_utc
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:mm:ss
+		lineageTag: 4a060b21-3ba4-402e-bb55-16bdb01562cf
+		sourceLineageTag: first_seen_utc
+		summarizeBy: none
+		sourceColumn: first_seen_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_seen_utc
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:mm:ss
+		lineageTag: 8fb03048-14b4-4bf5-80c3-8721c40cc897
+		sourceLineageTag: last_seen_utc
+		summarizeBy: none
+		sourceColumn: last_seen_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_evidence_timestamp
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:mm:ss
+		lineageTag: 04dae489-197b-4d9f-b084-a82ad3c68d59
+		sourceLineageTag: end_evidence_timestamp
+		summarizeBy: none
+		sourceColumn: end_evidence_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_processed_date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 45fb7e14-c632-4b99-ad7b-8ea57436e6f1
+		sourceLineageTag: last_processed_date
+		summarizeBy: none
+		sourceColumn: last_processed_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column observation_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aec2b769-f733-4e99-b131-df0d0571263e
+		sourceLineageTag: observation_count
+		summarizeBy: none
+		sourceColumn: observation_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column observed_duration_seconds
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: e1fac036-071d-4203-9447-b0d72712f72f
+		sourceLineageTag: observed_duration_seconds
+		summarizeBy: none
+		sourceColumn: observed_duration_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column stationary_candidate_seconds
+		dataType: double
+		isHidden
+		lineageTag: df6b908f-919f-41c0-ab3e-80427a4a6b36
+		sourceLineageTag: stationary_candidate_seconds
+		summarizeBy: none
+		sourceColumn: stationary_candidate_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column start_reason
+		dataType: string
+		lineageTag: cbb9233c-d242-4413-830e-5ac164b38006
+		sourceLineageTag: start_reason
+		summarizeBy: none
+		sourceColumn: start_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_reason
+		dataType: string
+		lineageTag: c514f18c-6866-4a6a-adad-e35c09855a6b
+		sourceLineageTag: end_reason
+		summarizeBy: none
+		sourceColumn: end_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column visit_status
+		dataType: string
+		lineageTag: eed198bd-0a5b-4fae-9a65-95ba77d9f8d1
+		sourceLineageTag: visit_status
+		summarizeBy: none
+		sourceColumn: visit_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_cross_day
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 92a428c1-c3dd-43cf-97a5-5a448c013644
+		sourceLineageTag: is_cross_day
+		summarizeBy: none
+		sourceColumn: is_cross_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_qualified_visit
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 83106c0a-ae18-424e-a43c-f6a6e1d2ff9d
+		sourceLineageTag: is_qualified_visit
+		summarizeBy: none
+		sourceColumn: is_qualified_visit
+
+		annotation SummarizationSetBy = Automatic
+
+	column observed_entry_detected
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4a913e4c-b649-448b-91c0-2ed59e2b3f72
+		sourceLineageTag: observed_entry_detected
+		summarizeBy: none
+		sourceColumn: observed_entry_detected
+
+		annotation SummarizationSetBy = Automatic
+
+	column observed_exit_detected
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 5dc01056-38af-49e3-a215-e800726322f3
+		sourceLineageTag: observed_exit_detected
+		summarizeBy: none
+		sourceColumn: observed_exit_detected
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_snapshot_date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: c5ae0ed8-8c17-46c9-835d-308fa8defa86
+		sourceLineageTag: port_snapshot_date
+		summarizeBy: none
+		sourceColumn: port_snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column ports_batch_id
+		dataType: string
+		isHidden
+		lineageTag: 93ca7299-50e7-46b9-a0d5-ab3e154ad631
+		sourceLineageTag: ports_batch_id
+		summarizeBy: none
+		sourceColumn: ports_batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_silver_loaded_at_utc
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd hh:mm:ss
+		lineageTag: 5bb83c4f-555a-4819-8702-585ad0ce23c0
+		sourceLineageTag: source_silver_loaded_at_utc
+		summarizeBy: none
+		sourceColumn: source_silver_loaded_at_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_port_visits = entity
+		mode: directLake
+		source
+			entityName: fact_port_visits
+			schemaName: gold
+			expressionSource: 'DirectLake - maritime_lakehouse'
+

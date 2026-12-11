@@ -1,0 +1,48 @@
+relationship 86b164a5-0e5e-5827-a5aa-1dd3a065fd76
+	fromColumn: fact_daily_traffic.date_key
+	toColumn: dim_date.date_key
+
+relationship 353e7c46-5bda-5659-8d2b-6514e8ef78d8
+	fromColumn: fact_data_quality.date_key
+	toColumn: dim_date.date_key
+
+relationship c9e208d9-612b-5282-8b51-94b22bfae601
+	fromColumn: fact_port_activity.date_key
+	toColumn: dim_date.date_key
+
+relationship b873e749-9692-5973-bdd4-7c05b87bb0f8
+	fromColumn: fact_port_visits.date_key
+	toColumn: dim_date.date_key
+
+relationship 192b0fb4-3747-582e-a6f8-dbc2c9b68cc6
+	fromColumn: fact_spatial_density.date_key
+	toColumn: dim_date.date_key
+
+relationship de11ce4d-60dd-550a-aace-33585db5d84d
+	fromColumn: fact_vessel_activity.date_key
+	toColumn: dim_date.date_key
+
+relationship c1b335f2-ae59-5efe-a5fb-6365088fd7a2
+	fromColumn: fact_vessel_track.date_key
+	toColumn: dim_date.date_key
+
+relationship 82e84592-23f2-5948-b1f1-1760754e1080
+	fromColumn: fact_vessel_activity.mmsi
+	toColumn: dim_vessel.mmsi
+
+relationship cc723b04-b6c6-5a08-8af7-4b50f2f0cfbe
+	fromColumn: fact_port_visits.mmsi
+	toColumn: dim_vessel.mmsi
+
+relationship 9ff6c5a2-e751-5829-bc11-b693218495b5
+	fromColumn: fact_vessel_track.mmsi
+	toColumn: dim_vessel.mmsi
+
+relationship 3297acc9-fe2a-531f-a536-3c3b7b43c630
+	fromColumn: fact_port_activity.port_id
+	toColumn: dim_port.port_id
+
+relationship 9c95dd8b-bb9d-554b-bafd-2f6db09799f1
+	fromColumn: fact_port_visits.port_id
+	toColumn: dim_port.port_id
+

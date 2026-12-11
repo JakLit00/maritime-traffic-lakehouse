@@ -1,0 +1,165 @@
+/// Hourly sampled vessel positions grouped into continuous track segments.
+table fact_vessel_track
+	lineageTag: fdf1783e-09f0-4ccd-9c4d-38c825282ece
+	sourceLineageTag: [gold].[fact_vessel_track]
+
+	/// Hourly sampled vessel positions.
+	measure 'Track Points' = COUNTROWS ( 'fact_vessel_track' )
+		formatString: #,##0
+		displayFolder: Vessel Tracks
+		lineageTag: 1e8ba60e-22c9-417f-a11b-369775565926
+
+	/// Continuous sampled track segments.
+	measure 'Track Segments' = DISTINCTCOUNT ( 'fact_vessel_track'[track_id] )
+		formatString: #,##0
+		displayFolder: Vessel Tracks
+		lineageTag: 68522554-79dc-47fe-a503-9365db5e41d6
+
+	/// Map filter guard requiring exactly one vessel.
+	measure 'Single Vessel Selected' = IF ( HASONEVALUE ( 'dim_vessel'[mmsi] ), 1, 0 )
+		formatString: #,##0
+		displayFolder: Vessel Tracks
+		lineageTag: 4896338c-b4e2-4a3e-87ac-7bcb0e2f5636
+
+	/// Average speed from sampled track points, not all AIS observations.
+	measure 'Sampled Average SOG (kn)' = AVERAGE ( 'fact_vessel_track'[sog] )
+		formatString: #,##0.0
+		displayFolder: Vessel Tracks
+		lineageTag: 84c013dd-4804-4e8c-a826-2c19889d86ad
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 83092364-caf6-4d96-a013-c7915641dd43
+		sourceLineageTag: date_key
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column processing_date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 57b2747b-9d34-4e38-b2b7-a1ad658c1b8b
+		sourceLineageTag: processing_date
+		summarizeBy: none
+		sourceColumn: processing_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column mmsi
+		dataType: string
+		isHidden
+		lineageTag: 4b439a1b-c38e-4436-a680-e155e3bfec17
+		sourceLineageTag: mmsi
+		summarizeBy: none
+		sourceColumn: mmsi
+
+		annotation SummarizationSetBy = Automatic
+
+	column track_id
+		dataType: string
+		lineageTag: 69c6095a-2dad-4a95-870e-8ec21fcdb2c3
+		sourceLineageTag: track_id
+		summarizeBy: none
+		sourceColumn: track_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column track_start_utc
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:mm:ss
+		lineageTag: 0e2722b3-1851-4d9d-a143-50b6d6e60f43
+		sourceLineageTag: track_start_utc
+		summarizeBy: none
+		sourceColumn: track_start_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column point_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 71a9e883-9e71-482c-b912-cd88cdcab1ab
+		sourceLineageTag: point_order
+		summarizeBy: none
+		sourceColumn: point_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_hour_utc
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:mm:ss
+		lineageTag: 80868def-3c98-444f-927b-e376aeaa0adf
+		sourceLineageTag: event_hour_utc
+		summarizeBy: none
+		sourceColumn: event_hour_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_timestamp
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:mm:ss
+		lineageTag: 76b1c599-7c26-4a08-90c5-2b8f3691e633
+		sourceLineageTag: event_timestamp
+		summarizeBy: none
+		sourceColumn: event_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		formatString: 0.00000
+		lineageTag: 3529d138-57ec-4797-96c7-44a71fc102dc
+		sourceLineageTag: latitude
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		formatString: 0.00000
+		lineageTag: 544129e3-d3e7-4393-bed6-14cc923444ba
+		sourceLineageTag: longitude
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sog
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: b85d5fa8-680e-45cf-b7f2-e7038c75c247
+		sourceLineageTag: sog
+		summarizeBy: none
+		sourceColumn: sog
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column batch_id
+		dataType: string
+		isHidden
+		lineageTag: b0516d27-0b92-4fdf-9253-d4d367cf8ebc
+		sourceLineageTag: batch_id
+		summarizeBy: none
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_vessel_track = entity
+		mode: directLake
+		source
+			entityName: fact_vessel_track
+			schemaName: gold
+			expressionSource: 'DirectLake - maritime_lakehouse'
+

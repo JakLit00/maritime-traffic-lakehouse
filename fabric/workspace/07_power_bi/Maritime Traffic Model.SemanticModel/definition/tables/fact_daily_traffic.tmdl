@@ -1,0 +1,255 @@
+/// Daily maritime traffic aggregates.
+table fact_daily_traffic
+	lineageTag: 501f7ac4-2016-4604-b65d-d5791fed802b
+	sourceLineageTag: [gold].[fact_daily_traffic]
+
+	/// Accepted AIS observations in the selected period.
+	measure 'AIS Observations' = SUM ( 'fact_daily_traffic'[observation_count] )
+		formatString: #,##0
+		displayFolder: Traffic
+		lineageTag: eacdb009-5497-4638-8c38-c30fc6729ab2
+
+	/// Distance from valid observed movement segments.
+	measure 'Observed Distance (nm)' = SUM ( 'fact_daily_traffic'[observed_distance_nm] )
+		formatString: #,##0.0
+		displayFolder: Traffic
+		lineageTag: fef0e189-07e8-4adc-8a9f-c96c750348f1
+
+	/// Number of valid movement segments.
+	measure 'Valid Movement Segments' = SUM ( 'fact_daily_traffic'[valid_segment_count] )
+		formatString: #,##0
+		displayFolder: Traffic
+		lineageTag: 252b48fb-7165-4b41-adad-06139caa29a1
+
+	/// Observations matched to exactly one port.
+	measure 'Matched Observations' = SUM ( 'fact_daily_traffic'[matched_observations] )
+		formatString: #,##0
+		displayFolder: Traffic
+		lineageTag: 19771fe2-8ae8-4bdf-b188-853f29d80666
+
+	/// Observations outside port delineations.
+	measure 'Outside Port Observations' = SUM ( 'fact_daily_traffic'[outside_port_observations] )
+		formatString: #,##0
+		displayFolder: Traffic
+		lineageTag: bd0bdb98-9c82-4549-b102-6e7706a9473a
+
+	/// Observations matching multiple port features.
+	measure 'Ambiguous Observations' = SUM ( 'fact_daily_traffic'[ambiguous_observations] )
+		formatString: #,##0
+		displayFolder: Traffic
+		lineageTag: 6f41b782-63cc-4ddc-b715-864959a126ac
+
+	/// Observation-weighted average speed over ground.
+	measure 'Average SOG (kn)' = DIVIDE ( SUM ( 'fact_daily_traffic'[sog_sum] ), SUM ( 'fact_daily_traffic'[sog_count] ) )
+		formatString: #,##0.0
+		displayFolder: Traffic
+		lineageTag: 2d28c3e7-070e-4885-b6ff-3cb7fbaf51c1
+
+	/// Share of accepted observations matched to exactly one port.
+	measure 'Port Match Rate' = DIVIDE ( [Matched Observations], [AIS Observations] )
+		formatString: 0.00%
+		displayFolder: Traffic
+		lineageTag: 803c3bfb-65bd-4088-bfe3-bfaf8c9fa041
+
+	/// Number of processed days in the selected period.
+	measure 'Days Loaded' = DISTINCTCOUNT ( 'fact_daily_traffic'[date_key] )
+		formatString: #,##0
+		displayFolder: Traffic
+		lineageTag: 0c5930f5-5845-47f2-b946-981b6c3c8dbb
+
+	/// First processed date in the selected period.
+	measure 'First Data Date' = MIN ( 'fact_daily_traffic'[processing_date] )
+		formatString: yyyy-mm-dd
+		displayFolder: Traffic
+		lineageTag: 416750ea-6866-4d20-8b26-f42fce1e0fbc
+
+	/// Last processed date in the selected period.
+	measure 'Last Data Date' = MAX ( 'fact_daily_traffic'[processing_date] )
+		formatString: yyyy-mm-dd
+		displayFolder: Traffic
+		lineageTag: 674cf739-ea06-451f-9f6e-393d7849ffa3
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a5de8eec-d206-4631-99bf-49c4175579fb
+		sourceLineageTag: date_key
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column processing_date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: e6450612-7f79-4bc1-afe8-8e750ac055d8
+		sourceLineageTag: processing_date
+		summarizeBy: none
+		sourceColumn: processing_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column batch_id
+		dataType: string
+		isHidden
+		lineageTag: a6c7f6a0-e987-4ca1-919a-6f5933bfaafa
+		sourceLineageTag: batch_id
+		summarizeBy: none
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_snapshot_date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: fde56c45-096b-4b82-8e73-60d0b3545795
+		sourceLineageTag: port_snapshot_date
+		summarizeBy: none
+		sourceColumn: port_snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column ports_batch_id
+		dataType: string
+		isHidden
+		lineageTag: b304cc55-baca-4fff-b2eb-99386212eb52
+		sourceLineageTag: ports_batch_id
+		summarizeBy: none
+		sourceColumn: ports_batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column observation_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: af6e0ba0-dace-4b3e-87de-a9d1aa6bb2ca
+		sourceLineageTag: observation_count
+		summarizeBy: none
+		sourceColumn: observation_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column daily_unique_vessels
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a85328a8-f00a-465b-a309-7951fb070b51
+		sourceLineageTag: daily_unique_vessels
+		summarizeBy: none
+		sourceColumn: daily_unique_vessels
+
+		annotation SummarizationSetBy = Automatic
+
+	column sog_sum
+		dataType: double
+		isHidden
+		lineageTag: d2edc668-bd5d-40a1-b8d7-bb2f71edd0ee
+		sourceLineageTag: sog_sum
+		summarizeBy: none
+		sourceColumn: sog_sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sog_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a639229c-9fe9-4877-a21b-a7751848aa63
+		sourceLineageTag: sog_count
+		summarizeBy: none
+		sourceColumn: sog_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column zero_sog_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ebdbb0bf-54cd-408f-b751-46f14165feb7
+		sourceLineageTag: zero_sog_count
+		summarizeBy: none
+		sourceColumn: zero_sog_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_segment_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d33bdb15-0076-4f89-a627-4590889ec96c
+		sourceLineageTag: valid_segment_count
+		summarizeBy: none
+		sourceColumn: valid_segment_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column observed_distance_nm
+		dataType: double
+		isHidden
+		lineageTag: 44897dac-e943-4022-9095-171e26a1cc3e
+		sourceLineageTag: observed_distance_nm
+		summarizeBy: none
+		sourceColumn: observed_distance_nm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valid_elapsed_seconds
+		dataType: double
+		isHidden
+		lineageTag: 8a5f499b-be2f-4d03-b162-79517ec13679
+		sourceLineageTag: valid_elapsed_seconds
+		summarizeBy: none
+		sourceColumn: valid_elapsed_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column matched_observations
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fd25e61d-8572-439a-9dc7-adf8ae0b71ee
+		sourceLineageTag: matched_observations
+		summarizeBy: none
+		sourceColumn: matched_observations
+
+		annotation SummarizationSetBy = Automatic
+
+	column outside_port_observations
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e41ab9e6-b9de-458d-9924-84a93ccb3078
+		sourceLineageTag: outside_port_observations
+		summarizeBy: none
+		sourceColumn: outside_port_observations
+
+		annotation SummarizationSetBy = Automatic
+
+	column ambiguous_observations
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0d82f90f-e30c-436c-9f4b-d9a5bf0cdf48
+		sourceLineageTag: ambiguous_observations
+		summarizeBy: none
+		sourceColumn: ambiguous_observations
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_daily_traffic = entity
+		mode: directLake
+		source
+			entityName: fact_daily_traffic
+			schemaName: gold
+			expressionSource: 'DirectLake - maritime_lakehouse'
+

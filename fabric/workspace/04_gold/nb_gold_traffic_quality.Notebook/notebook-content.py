@@ -24,7 +24,7 @@
 # META   }
 # META }
 
-# CELL ********************
+# PARAMETERS CELL ********************
 
 processing_date = "2024-07-15"
 snapshot_date = "2026-12-08"
@@ -418,6 +418,13 @@ def write_daily_fact(
         "write_mode": "REPLACE_DAY" if exists else "CREATE_TABLE",
     }
 
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
 # CELL ********************
 
 import json
@@ -598,3 +605,10 @@ result = {
 
 print(json.dumps(result, indent=2))
 notebookutils.notebook.exit(json.dumps(result))
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }

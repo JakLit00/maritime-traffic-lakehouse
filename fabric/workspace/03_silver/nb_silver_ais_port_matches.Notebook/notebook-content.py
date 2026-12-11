@@ -154,6 +154,13 @@ def match_batches(batches, port_payload):
 
         yield result
 
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
 # CELL ********************
 
 import json
@@ -250,6 +257,34 @@ if len(port_batches) != 1:
     raise RuntimeError("Expected one port source batch")
 
 ports_batch_id = next(iter(port_batches))
+
+bronze_port_keys = (
+    spark.table("bronze.ports_raw")
+    .filter(F.col("snapshot_date") == F.lit(parsed_snapshot))
+    .select(
+        "source_layer_id",
+        "source_object_id",
+        "batch_id",
+    )
+    .collect()
+)
+
+if not bronze_port_keys:
+    raise RuntimeError("Missing Bronze port snapshot")
+
+expected_port_ids = {
+    f"noaa:{row.source_layer_id}:{row.source_object_id}"
+    for row in bronze_port_keys
+}
+
+if len(expected_port_ids) != len(bronze_port_keys):
+    raise RuntimeError("Duplicate Bronze port identifiers")
+
+if expected_port_ids != set(port_ids):
+    raise RuntimeError("Incomplete Silver port snapshot")
+
+if {row.batch_id for row in bronze_port_keys} != {ports_batch_id}:
+    raise RuntimeError("Port snapshot batch mismatch")
 
 port_payload = [
     (row.port_id, bytes(row.geometry_wkb))
@@ -504,3 +539,10 @@ finally:
 
 print(json.dumps(result, indent=2))
 notebookutils.notebook.exit(json.dumps(result))
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }

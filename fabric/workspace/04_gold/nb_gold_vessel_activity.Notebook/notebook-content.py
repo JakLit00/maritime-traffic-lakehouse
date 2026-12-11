@@ -24,7 +24,7 @@
 # META   }
 # META }
 
-# CELL ********************
+# PARAMETERS CELL ********************
 
 processing_date = "2024-07-15"
 snapshot_date = "2026-12-08"

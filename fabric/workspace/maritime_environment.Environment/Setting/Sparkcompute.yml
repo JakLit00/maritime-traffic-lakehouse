@@ -1,10 +1,12 @@
-enable_native_execution_engine: false
+enable_native_execution_engine: true
 driver_cores: 8
 driver_memory: 56g
 executor_cores: 8
 executor_memory: 56g
 dynamic_executor_allocation:
   enabled: true
-  min_executors: 1
+  min_executors: 2
   max_executors: 9
+spark_conf:
+  spark.highConcurrency.max: 20
 runtime_version: 2.0

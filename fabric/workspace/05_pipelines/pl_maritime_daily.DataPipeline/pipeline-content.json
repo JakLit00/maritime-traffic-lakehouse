@@ -1,0 +1,791 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "60e89fe4-8746-8894-4569-f1b24b99edf5",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "validation_mode": {
+              "value": "preflight",
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.00:15:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "validate_ais_preflight",
+        "description": "Validate the existing AIS landing file before ingestion.",
+        "dependsOn": []
+      },
+      {
+        "type": "Switch",
+        "typeProperties": {
+          "on": {
+            "value": "@json(activity('validate_ais_preflight').output.result.exitValue).status",
+            "type": "Expression"
+          },
+          "cases": [
+            {
+              "value": "VALID",
+              "activities": [
+                {
+                  "type": "SetVariable",
+                  "typeProperties": {
+                    "variableName": "ingestion_status",
+                    "value": "SKIPPED"
+                  },
+                  "policy": {
+                    "secureInput": false,
+                    "secureOutput": false
+                  },
+                  "name": "mark_ais_skipped",
+                  "description": "Mark ingestion as skipped because the landing file is already valid.",
+                  "dependsOn": []
+                }
+              ]
+            },
+            {
+              "value": "MISSING",
+              "activities": [
+                {
+                  "type": "Copy",
+                  "typeProperties": {
+                    "source": {
+                      "type": "BinarySource",
+                      "formatSettings": {
+                        "type": "BinaryReadSettings"
+                      },
+                      "storeSettings": {
+                        "type": "HttpReadSettings",
+                        "requestMethod": "GET"
+                      },
+                      "datasetSettings": {
+                        "type": "Binary",
+                        "typeProperties": {
+                          "location": {
+                            "type": "HttpServerLocation",
+                            "relativeUrl": {
+                              "value": "@concat('ais-', pipeline().parameters.processing_date, '.csv.zst')",
+                              "type": "Expression"
+                            }
+                          }
+                        },
+                        "externalReferences": {
+                          "connection": "85d8a533-1e29-4866-9929-ae590d54657c"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "sink": {
+                      "type": "BinarySink",
+                      "storeSettings": {
+                        "type": "AzureBlobStorageWriteSettings"
+                      },
+                      "datasetSettings": {
+                        "type": "Binary",
+                        "typeProperties": {
+                          "location": {
+                            "type": "LakehouseLocation",
+                            "folderPath": {
+                              "value": "@concat('landing/ais/year=', formatDateTime(pipeline().parameters.processing_date, 'yyyy'), '/month=', formatDateTime(pipeline().parameters.processing_date, 'MM'), '/day=', formatDateTime(pipeline().parameters.processing_date, 'dd'))",
+                              "type": "Expression"
+                            },
+                            "fileName": {
+                              "value": "@concat('ais-', pipeline().parameters.processing_date, '.csv.zst')",
+                              "type": "Expression"
+                            }
+                          }
+                        },
+                        "linkedService": {
+                          "name": "maritime_lakehouse",
+                          "properties": {
+                            "type": "Lakehouse",
+                            "typeProperties": {
+                              "artifactId": "e8204faa-f38d-850e-4e7e-6dc51e5f49e5",
+                              "workspaceId": "00000000-0000-0000-0000-000000000000",
+                              "rootFolder": "Files"
+                            },
+                            "annotations": []
+                          }
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "enableStaging": false
+                  },
+                  "policy": {
+                    "timeout": "0.00:30:00",
+                    "retry": 3,
+                    "retryIntervalInSeconds": 60,
+                    "secureInput": false,
+                    "secureOutput": false
+                  },
+                  "name": "copy_ais_file",
+                  "description": "Download the original daily NOAA AIS compressed file into OneLake.",
+                  "dependsOn": []
+                },
+                {
+                  "type": "TridentNotebook",
+                  "typeProperties": {
+                    "notebookId": "60e89fe4-8746-8894-4569-f1b24b99edf5",
+                    "workspaceId": "00000000-0000-0000-0000-000000000000",
+                    "parameters": {
+                      "processing_date": {
+                        "value": {
+                          "value": "@pipeline().parameters.processing_date",
+                          "type": "Expression"
+                        },
+                        "type": "string"
+                      },
+                      "validation_mode": {
+                        "value": "postcopy",
+                        "type": "string"
+                      }
+                    },
+                    "sessionTag": "maritime_processing"
+                  },
+                  "policy": {
+                    "timeout": "0.00:15:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureInput": false,
+                    "secureOutput": false
+                  },
+                  "name": "validate_ais_postcopy",
+                  "description": "Validate the downloaded AIS file and persist its manifest.",
+                  "dependsOn": [
+                    {
+                      "activity": "copy_ais_file",
+                      "dependencyConditions": [
+                        "Succeeded"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "SetVariable",
+                  "typeProperties": {
+                    "variableName": "ingestion_status",
+                    "value": "INGESTED"
+                  },
+                  "policy": {
+                    "secureInput": false,
+                    "secureOutput": false
+                  },
+                  "name": "mark_ais_ingested",
+                  "dependsOn": [
+                    {
+                      "activity": "validate_ais_postcopy",
+                      "dependencyConditions": [
+                        "Succeeded"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "defaultActivities": [
+            {
+              "type": "Fail",
+              "typeProperties": {
+                "message": "Unexpected AIS landing validation status.",
+                "errorCode": "UNEXPECTED_VALIDATION_STATUS"
+              },
+              "name": "fail_unexpected_status",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "route_ais_ingestion",
+        "description": "Route ingestion based on landing file validation status.",
+        "dependsOn": [
+          {
+            "activity": "validate_ais_preflight",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "3f09a148-cae9-857e-4f7e-03fa042b26a0",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.00:45:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "load_bronze_ais",
+        "dependsOn": [
+          {
+            "activity": "route_ais_ingestion",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "a9edef95-556c-92ba-4cb1-4ec4ca7617a2",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "silver_vessels",
+        "description": "Build daily vessel snapshots from validated AIS positions.",
+        "dependsOn": [
+          {
+            "activity": "silver_ais_positions",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "4a618066-a80e-b1bb-41b5-d4a395b54902",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "silver_ais_positions",
+        "description": "Clean, validate and deduplicate daily AIS positions.",
+        "dependsOn": [
+          {
+            "activity": "load_bronze_ais",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "482f8a61-0bf0-846f-4973-0065031dd141",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "silver_vessel_movements",
+        "description": "Calculate and classify vessel movement segments across daily boundaries.",
+        "dependsOn": [
+          {
+            "activity": "silver_ais_positions",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "241c6f62-eeb8-99cd-45c2-5ed85d4bb604",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "snapshot_date": {
+              "value": {
+                "value": "@pipeline().parameters.snapshot_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "silver_ais_port_matches",
+        "description": "Match AIS observations to port geometries and classify spatial matches.",
+        "dependsOn": [
+          {
+            "activity": "silver_vessel_movements",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "439e380b-40a5-a5ad-4566-4e8238635619",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "snapshot_date": {
+              "value": {
+                "value": "@pipeline().parameters.snapshot_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "silver_port_visits",
+        "description": "Identify and consolidate port visit sessions across daily boundaries.",
+        "dependsOn": [
+          {
+            "activity": "silver_ais_port_matches",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "f76e52b9-3841-a0e1-4f44-5150570648a3",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "snapshot_date": {
+              "value": {
+                "value": "@pipeline().parameters.snapshot_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "silver_vessel_stops",
+        "description": "Identify and consolidate vessel stop sessions with spatial classification.",
+        "dependsOn": [
+          {
+            "activity": "silver_ais_port_matches",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "64274d4c-9459-8f64-4bc1-d9282d7d4e50",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "snapshot_date": {
+              "value": {
+                "value": "@pipeline().parameters.snapshot_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "calendar_year": {
+              "value": {
+                "value": "@pipeline().parameters.calendar_year",
+                "type": "Expression"
+              },
+              "type": "int"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "gold_dimensions",
+        "description": "Build conformed date, vessel and port dimensions.",
+        "dependsOn": [
+          {
+            "activity": "silver_vessels",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "silver_port_visits",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "silver_vessel_stops",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "7439fdc7-19cb-8141-4b90-c9a149fd894a",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "snapshot_date": {
+              "value": {
+                "value": "@pipeline().parameters.snapshot_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "gold_traffic_quality",
+        "description": "Build daily maritime traffic and data quality facts.",
+        "dependsOn": [
+          {
+            "activity": "gold_dimensions",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "c86865fc-08c3-a848-49fc-2b3e134b1a40",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "snapshot_date": {
+              "value": {
+                "value": "@pipeline().parameters.snapshot_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "gold_vessel_activity",
+        "description": "Aggregate daily vessel activity, movement and session metrics.",
+        "dependsOn": [
+          {
+            "activity": "gold_traffic_quality",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "cd99b759-0d7d-8bc8-4811-a11db6119181",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "snapshot_date": {
+              "value": {
+                "value": "@pipeline().parameters.snapshot_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "gold_port_activity",
+        "description": "Aggregate daily port traffic, visit and stop metrics.",
+        "dependsOn": [
+          {
+            "activity": "gold_vessel_activity",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "f1a75df4-faba-bcf6-424c-0d31ae9aa5fc",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "gold_spatial_density",
+        "description": "Aggregate AIS observations into daily spatial grid cells.",
+        "dependsOn": [
+          {
+            "activity": "gold_traffic_quality",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "2579bfef-9ee0-851d-40d5-b56499fdb77b",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "snapshot_date": {
+              "value": {
+                "value": "@pipeline().parameters.snapshot_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "gold_port_visits",
+        "description": "Build consolidated port visit facts and validate session reconciliation.",
+        "dependsOn": [
+          {
+            "activity": "gold_port_activity",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "76fd1ee6-f5f4-8d98-4cb2-0e72411773aa",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "processing_date": {
+              "value": {
+                "value": "@pipeline().parameters.processing_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          },
+          "sessionTag": "maritime_processing"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "gold_vessel_track",
+        "description": "Build hourly vessel trajectories for geospatial analytics.",
+        "dependsOn": [
+          {
+            "activity": "gold_traffic_quality",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "processing_date": {
+        "type": "string",
+        "defaultValue": "2024-07-16"
+      },
+      "snapshot_date": {
+        "type": "string",
+        "defaultValue": "2026-12-08"
+      },
+      "calendar_year": {
+        "type": "int",
+        "defaultValue": 2024
+      }
+    },
+    "variables": {
+      "ingestion_status": {
+        "type": "String",
+        "defaultValue": "PENDING"
+      }
+    }
+  }
+}

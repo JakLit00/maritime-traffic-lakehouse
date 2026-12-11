@@ -1,0 +1,153 @@
+/// Daily AIS observations per 0.1-degree geographic grid cell.
+table fact_spatial_density
+	lineageTag: 5fdc824f-3cdc-4fda-9fd9-516e5d7aedc1
+	sourceLineageTag: [gold].[fact_spatial_density]
+
+	/// Accepted observations within geographic grid cells.
+	measure 'Grid Observations' = SUM ( 'fact_spatial_density'[observation_count] )
+		formatString: #,##0
+		displayFolder: Spatial Density
+		lineageTag: 1099b036-0ccb-4e73-9626-c633b8b608fa
+
+	/// Distinct occupied 0.1-degree grid cells.
+	measure 'Occupied Grid Cells' = DISTINCTCOUNT ( 'fact_spatial_density'[grid_id] )
+		formatString: #,##0
+		displayFolder: Spatial Density
+		lineageTag: fbc306ed-c905-4990-9134-97bcb5858b88
+
+	/// Observation-weighted speed within grid cells.
+	measure 'Grid Average SOG (kn)' = DIVIDE ( SUM ( 'fact_spatial_density'[sog_sum] ), SUM ( 'fact_spatial_density'[sog_count] ) )
+		formatString: #,##0.0
+		displayFolder: Spatial Density
+		lineageTag: 66ccd8d5-9cb6-430a-9eb4-9c619ad3a937
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 05d960c8-b88e-4993-b662-e6c707c28924
+		sourceLineageTag: date_key
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column processing_date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: fe88f3b0-55f5-4b38-a3fe-2dd8fc04cf62
+		sourceLineageTag: processing_date
+		summarizeBy: none
+		sourceColumn: processing_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column grid_id
+		dataType: string
+		lineageTag: 89fd4460-e7fa-496f-b44e-a33d3773fb4d
+		sourceLineageTag: grid_id
+		summarizeBy: none
+		sourceColumn: grid_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column grid_latitude
+		dataType: double
+		formatString: 0.00000
+		lineageTag: b0b443d8-46b5-49f1-8bc9-311d253d6018
+		sourceLineageTag: grid_latitude
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: grid_latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column grid_longitude
+		dataType: double
+		formatString: 0.00000
+		lineageTag: aaf68184-14b0-4d3c-b9d1-37fbcb388d2a
+		sourceLineageTag: grid_longitude
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: grid_longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column observation_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 44209428-cb44-436d-ba6e-9f7f9fab3743
+		sourceLineageTag: observation_count
+		summarizeBy: none
+		sourceColumn: observation_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column daily_unique_vessels
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 76c5894e-781e-4020-b341-b6b678b76d7a
+		sourceLineageTag: daily_unique_vessels
+		summarizeBy: none
+		sourceColumn: daily_unique_vessels
+
+		annotation SummarizationSetBy = Automatic
+
+	column sog_sum
+		dataType: double
+		isHidden
+		lineageTag: 16d15c6f-3c70-4dda-85df-888f8d6380ba
+		sourceLineageTag: sog_sum
+		summarizeBy: none
+		sourceColumn: sog_sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sog_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ab126205-8e8a-4506-be69-de3c332569df
+		sourceLineageTag: sog_count
+		summarizeBy: none
+		sourceColumn: sog_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column zero_sog_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5519a677-72ed-461c-b596-6c75d8980a6c
+		sourceLineageTag: zero_sog_count
+		summarizeBy: none
+		sourceColumn: zero_sog_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column batch_id
+		dataType: string
+		isHidden
+		lineageTag: 3df19c63-d975-41c9-ac87-32d873d9056b
+		sourceLineageTag: batch_id
+		summarizeBy: none
+		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_spatial_density = entity
+		mode: directLake
+		source
+			entityName: fact_spatial_density
+			schemaName: gold
+			expressionSource: 'DirectLake - maritime_lakehouse'
+
