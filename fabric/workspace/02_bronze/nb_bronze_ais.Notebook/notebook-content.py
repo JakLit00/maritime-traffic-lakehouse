@@ -41,7 +41,6 @@ force_reload = False
 import json
 
 from datetime import date
-from pathlib import Path
 from time import perf_counter
 
 from pyspark.sql import functions as F
@@ -59,10 +58,7 @@ landing_dir = (
 
 file_name = f"ais-{processing_date}.csv.zst"
 source_file = f"{landing_dir}/{file_name}"
-
-manifest_path = Path(
-    f"/lakehouse/default/{landing_dir}/manifest.json"
-)
+manifest_path = f"{landing_dir}/manifest.json"
 
 target_table = "bronze.ais_raw"
 
@@ -126,12 +122,12 @@ print(f"Target table: {target_table}")
 
 import hashlib
 
-if not manifest_path.is_file():
+fs = notebookutils.fs
+
+if not fs.exists(manifest_path):
     raise FileNotFoundError(manifest_path)
 
-manifest = json.loads(
-    manifest_path.read_text(encoding="utf-8")
-)
+manifest = json.loads(fs.head(manifest_path))
 
 if manifest["processing_date"] != processing_date:
     raise RuntimeError("Manifest processing date mismatch")
@@ -145,9 +141,16 @@ source_etag = manifest["source_etag"]
 if not source_md5 or not source_etag:
     raise RuntimeError("Required source metadata is missing")
 
-local_source_path = Path(f"/lakehouse/default/{source_file}")
+source_files = [
+    item
+    for item in fs.ls(landing_dir)
+    if item.name == file_name and item.isFile
+]
 
-if local_source_path.stat().st_size != manifest["size_bytes"]:
+if len(source_files) != 1:
+    raise RuntimeError("Expected exactly one AIS source file")
+
+if source_files[0].size != manifest["size_bytes"]:
     raise RuntimeError("Landing file size mismatch")
 
 # Keep the batch identifier stable across reprocessing attempts.
