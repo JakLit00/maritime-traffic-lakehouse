@@ -1,18 +1,76 @@
+/// Daily activity aggregates per vessel.
 table fact_vessel_activity
 	lineageTag: 00182585-7f31-4013-b3c7-02a47c7acd2e
 	sourceLineageTag: [gold].[fact_vessel_activity]
 
+	/// Distinct vessels with accepted AIS observations.
+	measure 'Unique Vessels' = CALCULATE ( DISTINCTCOUNT ( 'fact_vessel_activity'[mmsi] ), KEEPFILTERS ( 'fact_vessel_activity'[observation_count] > 0 ) )
+		formatString: #,##0
+		displayFolder: Vessel Activity
+
+	/// Accepted AIS observations by vessel.
+	measure 'Vessel Observations' = SUM ( 'fact_vessel_activity'[observation_count] )
+		formatString: #,##0
+		displayFolder: Vessel Activity
+
+	/// Observed valid movement distance by vessel.
+	measure 'Vessel Distance (nm)' = SUM ( 'fact_vessel_activity'[observed_distance_nm] )
+		formatString: #,##0.0
+		displayFolder: Vessel Activity
+
+	/// Observation-weighted speed over ground by vessel.
+	measure 'Vessel Average SOG (kn)' = DIVIDE ( SUM ( 'fact_vessel_activity'[sog_sum] ), SUM ( 'fact_vessel_activity'[sog_count] ) )
+		formatString: #,##0.0
+		displayFolder: Vessel Activity
+
+	/// Observed port visits assigned to their start date.
+	measure 'Vessel Port Visits' = SUM ( 'fact_vessel_activity'[port_visit_count] )
+		formatString: #,##0
+		displayFolder: Vessel Activity
+
+	/// Observed stop sessions assigned to their start date.
+	measure 'Vessel Stops' = SUM ( 'fact_vessel_activity'[stop_count] )
+		formatString: #,##0
+		displayFolder: Vessel Activity
+
+	/// Stop sessions meeting the minimum duration threshold.
+	measure 'Qualified Vessel Stops' = SUM ( 'fact_vessel_activity'[qualified_stop_count] )
+		formatString: #,##0
+		displayFolder: Vessel Activity
+
+	/// Observed stationary duration allocated by day.
+	measure 'Stationary Hours' = SUM ( 'fact_vessel_activity'[stationary_seconds] ) / 3600
+		formatString: #,##0.0
+		displayFolder: Vessel Activity
+
+	/// Duration of qualified stops allocated by day.
+	measure 'Qualified Stop Hours' = SUM ( 'fact_vessel_activity'[qualified_stop_seconds] ) / 3600
+		formatString: #,##0.0
+		displayFolder: Vessel Activity
+
+	/// Qualified stationary duration inside port delineations.
+	measure 'Qualified In-Port Stop Hours' = SUM ( 'fact_vessel_activity'[qualified_in_port_stop_seconds] ) / 3600
+		formatString: #,##0.0
+		displayFolder: Vessel Activity
+
+	/// Qualified stationary duration outside port delineations.
+	measure 'Qualified Outside-Port Stop Hours' = SUM ( 'fact_vessel_activity'[qualified_outside_port_stop_seconds] ) / 3600
+		formatString: #,##0.0
+		displayFolder: Vessel Activity
+
 	column date_key
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 243dd6ca-5398-4342-a595-c2149b6109ff
 		sourceLineageTag: date_key
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: date_key
 
 		annotation SummarizationSetBy = Automatic
 
 	column processing_date
+		isHidden
 		dataType: dateTime
 		formatString: General Date
 		lineageTag: bc80174e-6ae3-4bcb-8314-9c767838594e
@@ -23,6 +81,7 @@ table fact_vessel_activity
 		annotation SummarizationSetBy = Automatic
 
 	column mmsi
+		isHidden
 		dataType: string
 		lineageTag: 46315f85-181c-4bd8-b83d-98347cdd3c56
 		sourceLineageTag: mmsi
@@ -32,20 +91,22 @@ table fact_vessel_activity
 		annotation SummarizationSetBy = Automatic
 
 	column observation_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: a1bd8c06-4748-41dc-9f28-1d53af617c2d
 		sourceLineageTag: observation_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: observation_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column sog_sum
+		isHidden
 		dataType: double
 		lineageTag: dcb088ac-3390-4ea7-a5ea-d83d96674777
 		sourceLineageTag: sog_sum
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: sog_sum
 
 		annotation SummarizationSetBy = Automatic
@@ -53,40 +114,44 @@ table fact_vessel_activity
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column sog_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 6fc0dd43-15dd-4f64-bd4a-afa505b70ce2
 		sourceLineageTag: sog_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: sog_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column zero_sog_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: cc048b7f-449f-403e-83e2-13eaba35eb75
 		sourceLineageTag: zero_sog_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: zero_sog_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column valid_segment_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: bbc2a431-7eb4-485a-a61f-46ceae5026e3
 		sourceLineageTag: valid_segment_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: valid_segment_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column observed_distance_nm
+		isHidden
 		dataType: double
 		lineageTag: 09d3fc60-c0ed-4f2f-8cda-344c868ec4e7
 		sourceLineageTag: observed_distance_nm
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: observed_distance_nm
 
 		annotation SummarizationSetBy = Automatic
@@ -94,10 +159,11 @@ table fact_vessel_activity
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column valid_elapsed_seconds
+		isHidden
 		dataType: double
 		lineageTag: 3f971061-88e1-4a0d-a1a0-c5102c865b81
 		sourceLineageTag: valid_elapsed_seconds
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: valid_elapsed_seconds
 
 		annotation SummarizationSetBy = Automatic
@@ -105,46 +171,51 @@ table fact_vessel_activity
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column matched_observations
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 5cc3c481-1d08-4db9-91c1-997f0ea7f4df
 		sourceLineageTag: matched_observations
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: matched_observations
 
 		annotation SummarizationSetBy = Automatic
 
 	column outside_port_observations
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 9e02bc22-372f-4a93-90b9-96b8c6be517b
 		sourceLineageTag: outside_port_observations
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: outside_port_observations
 
 		annotation SummarizationSetBy = Automatic
 
 	column ambiguous_observations
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 17965a74-f8bf-4c6d-bfd1-a58cc7ca2742
 		sourceLineageTag: ambiguous_observations
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: ambiguous_observations
 
 		annotation SummarizationSetBy = Automatic
 
 	column daily_distinct_ports
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: aa0a1ad1-db1c-4258-8bb3-5927b8852f0e
 		sourceLineageTag: daily_distinct_ports
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: daily_distinct_ports
 
 		annotation SummarizationSetBy = Automatic
 
 	column batch_id
+		isHidden
 		dataType: string
 		lineageTag: 47b4c9d6-fc3d-4c89-af2e-2ad9052f4dfe
 		sourceLineageTag: batch_id
@@ -154,6 +225,7 @@ table fact_vessel_activity
 		annotation SummarizationSetBy = Automatic
 
 	column port_snapshot_date
+		isHidden
 		dataType: dateTime
 		formatString: General Date
 		lineageTag: 6c11f15e-1d6d-4cb5-b20e-897c727e4224
@@ -164,6 +236,7 @@ table fact_vessel_activity
 		annotation SummarizationSetBy = Automatic
 
 	column ports_batch_id
+		isHidden
 		dataType: string
 		lineageTag: a918b1a7-da32-4400-a90e-5d42f262ab41
 		sourceLineageTag: ports_batch_id
@@ -173,70 +246,77 @@ table fact_vessel_activity
 		annotation SummarizationSetBy = Automatic
 
 	column port_visit_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 21df84b9-2bc7-417d-8d8e-df430d477ba4
 		sourceLineageTag: port_visit_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: port_visit_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column qualified_port_visit_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 8a98ef2d-6f3e-48e2-b31c-53104f87bcef
 		sourceLineageTag: qualified_port_visit_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: qualified_port_visit_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column port_entry_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 3de3e9c0-a17a-443a-bbce-5e8603df270f
 		sourceLineageTag: port_entry_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: port_entry_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column port_exit_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 99745caa-a74a-4277-8473-2254d278ddac
 		sourceLineageTag: port_exit_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: port_exit_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column stop_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 460c90d5-8281-4386-bb6d-f270458d5aa0
 		sourceLineageTag: stop_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: stop_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column qualified_stop_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: faca4b39-979a-49e3-aae5-53d05e44d704
 		sourceLineageTag: qualified_stop_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: qualified_stop_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column observed_port_seconds
+		isHidden
 		dataType: double
 		lineageTag: 7098d020-fb42-4406-83f8-04ccd9986eab
 		sourceLineageTag: observed_port_seconds
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: observed_port_seconds
 
 		annotation SummarizationSetBy = Automatic
@@ -244,10 +324,11 @@ table fact_vessel_activity
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column qualified_port_seconds
+		isHidden
 		dataType: double
 		lineageTag: f9c13d5b-2a13-4bbc-b4f9-18e07c063545
 		sourceLineageTag: qualified_port_seconds
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: qualified_port_seconds
 
 		annotation SummarizationSetBy = Automatic
@@ -255,10 +336,11 @@ table fact_vessel_activity
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column stationary_seconds
+		isHidden
 		dataType: double
 		lineageTag: c9470580-eccc-4a2d-8993-6176f1fdb7b3
 		sourceLineageTag: stationary_seconds
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: stationary_seconds
 
 		annotation SummarizationSetBy = Automatic
@@ -266,10 +348,11 @@ table fact_vessel_activity
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column qualified_stop_seconds
+		isHidden
 		dataType: double
 		lineageTag: d10fa021-d757-432f-8871-38cc51da491a
 		sourceLineageTag: qualified_stop_seconds
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: qualified_stop_seconds
 
 		annotation SummarizationSetBy = Automatic
@@ -277,10 +360,11 @@ table fact_vessel_activity
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column qualified_in_port_stop_seconds
+		isHidden
 		dataType: double
 		lineageTag: b9665d99-81de-49ee-bf12-04fd0fbe57bc
 		sourceLineageTag: qualified_in_port_stop_seconds
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: qualified_in_port_stop_seconds
 
 		annotation SummarizationSetBy = Automatic
@@ -288,10 +372,11 @@ table fact_vessel_activity
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column qualified_outside_port_stop_seconds
+		isHidden
 		dataType: double
 		lineageTag: 5b8a55f3-2416-4d20-a010-990f1984a581
 		sourceLineageTag: qualified_outside_port_stop_seconds
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: qualified_outside_port_stop_seconds
 
 		annotation SummarizationSetBy = Automatic

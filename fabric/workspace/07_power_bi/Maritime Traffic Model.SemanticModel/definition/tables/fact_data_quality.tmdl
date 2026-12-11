@@ -1,18 +1,121 @@
+/// Daily AIS validation and processing quality metrics.
 table fact_data_quality
 	lineageTag: 2edd57cd-366c-44a0-b11d-e3b06ba9cbb1
 	sourceLineageTag: [gold].[fact_data_quality]
 
+	/// Raw source rows.
+	measure 'Source Rows' = SUM ( 'fact_data_quality'[source_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Accepted AIS positions.
+	measure 'Accepted Rows' = SUM ( 'fact_data_quality'[accepted_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Removed duplicate observations.
+	measure 'Duplicate Rows' = SUM ( 'fact_data_quality'[duplicate_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Excluded conflicting position observations.
+	measure 'Conflicting Positions' = SUM ( 'fact_data_quality'[conflicting_position_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Rows failing mandatory field validation.
+	measure 'Invalid Required Rows' = SUM ( 'fact_data_quality'[invalid_required_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Accepted observations with missing speed.
+	measure 'Missing SOG' = SUM ( 'fact_data_quality'[missing_sog_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Accepted observations with missing course.
+	measure 'Missing COG' = SUM ( 'fact_data_quality'[missing_cog_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Accepted observations with missing heading.
+	measure 'Missing Heading' = SUM ( 'fact_data_quality'[missing_heading_rows] )
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Accepted observations associated with valid movement segments.
+	measure 'Quality Valid Segments' = SUM ( 'fact_data_quality'[valid_segment_count] )
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Observations without a previous position.
+	measure 'No Previous Position' = SUM ( 'fact_data_quality'[no_previous_position_count] )
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Segments with invalid time intervals.
+	measure 'Invalid Intervals' = SUM ( 'fact_data_quality'[invalid_interval_count] )
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Segments exceeding the maximum time gap.
+	measure 'Time Gaps' = SUM ( 'fact_data_quality'[time_gap_count] )
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Segments exceeding the permitted movement speed.
+	measure 'Excessive Speed Segments' = SUM ( 'fact_data_quality'[excessive_speed_count] )
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Accepted rows as a share of raw source rows.
+	measure 'Acceptance Rate' = DIVIDE ( [Accepted Rows], [Source Rows] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+
+	/// Raw rows excluded during position validation.
+	measure 'Rejected Rows' = [Source Rows] - [Accepted Rows]
+		formatString: #,##0
+		displayFolder: Data Quality
+
+	/// Excluded rows as a share of raw source rows.
+	measure 'Rejection Rate' = DIVIDE ( [Rejected Rows], [Source Rows] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+
+	/// Share of accepted observations missing SOG.
+	measure 'Missing SOG Rate' = DIVIDE ( [Missing SOG], [Accepted Rows] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+
+	/// Share of accepted observations missing COG.
+	measure 'Missing COG Rate' = DIVIDE ( [Missing COG], [Accepted Rows] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+
+	/// Share of accepted observations missing Heading.
+	measure 'Missing Heading Rate' = DIVIDE ( [Missing Heading], [Accepted Rows] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+
+	/// Share of accepted positions associated with valid segments.
+	measure 'Valid Segment Rate' = DIVIDE ( [Quality Valid Segments], [Accepted Rows] )
+		formatString: 0.00%
+		displayFolder: Data Quality
+
 	column date_key
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 63c381ab-f2ed-4b2f-b938-e2ca66cbd5d6
 		sourceLineageTag: date_key
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: date_key
 
 		annotation SummarizationSetBy = Automatic
 
 	column processing_date
+		isHidden
 		dataType: dateTime
 		formatString: General Date
 		lineageTag: 1335d714-dbd9-4859-96b6-8c9d06b3e3b5
@@ -23,6 +126,7 @@ table fact_data_quality
 		annotation SummarizationSetBy = Automatic
 
 	column batch_id
+		isHidden
 		dataType: string
 		lineageTag: 063c32df-b7f1-4097-a261-182970947e4b
 		sourceLineageTag: batch_id
@@ -32,6 +136,7 @@ table fact_data_quality
 		annotation SummarizationSetBy = Automatic
 
 	column port_snapshot_date
+		isHidden
 		dataType: dateTime
 		formatString: General Date
 		lineageTag: 91471344-f67d-4606-9717-661ff43a52df
@@ -42,6 +147,7 @@ table fact_data_quality
 		annotation SummarizationSetBy = Automatic
 
 	column ports_batch_id
+		isHidden
 		dataType: string
 		lineageTag: f3ad1719-57e1-42df-b233-b37bdda8e85c
 		sourceLineageTag: ports_batch_id
@@ -51,221 +157,243 @@ table fact_data_quality
 		annotation SummarizationSetBy = Automatic
 
 	column source_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 381e7c04-6e80-4699-9b74-c4200dffd98c
 		sourceLineageTag: source_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: source_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column accepted_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: b69c2888-f5b1-4d8f-bb1a-13d160c66114
 		sourceLineageTag: accepted_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: accepted_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column duplicate_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: b052a96d-3631-4514-b99a-3ac25150a98a
 		sourceLineageTag: duplicate_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: duplicate_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column conflicting_position_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 9d3c980f-89e0-4792-bddc-02db7271c53a
 		sourceLineageTag: conflicting_position_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: conflicting_position_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column invalid_required_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 774710c3-0908-4f1e-bb63-c51844cb4c7b
 		sourceLineageTag: invalid_required_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: invalid_required_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column invalid_mmsi_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: e31b3f75-4e23-42a7-8412-ff915fabc59e
 		sourceLineageTag: invalid_mmsi_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: invalid_mmsi_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column invalid_timestamp_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 1c2d5ae3-97d9-41ec-9eaa-6456bedbc2c7
 		sourceLineageTag: invalid_timestamp_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: invalid_timestamp_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column date_mismatch_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: dccb38d6-51ec-4d98-abb6-758e5ff9b079
 		sourceLineageTag: date_mismatch_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: date_mismatch_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column invalid_coordinates_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: cfa83cc3-7422-4fc1-9fd1-77b66fef39c9
 		sourceLineageTag: invalid_coordinates_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: invalid_coordinates_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column missing_sog_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 0f0edf74-13c0-4fb7-a36e-8a2d8034bdf3
 		sourceLineageTag: missing_sog_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: missing_sog_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column missing_cog_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: d7041309-49a7-475c-80e5-b890f53109ca
 		sourceLineageTag: missing_cog_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: missing_cog_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column missing_heading_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: d0953ec4-db5d-4ce6-a2ef-5ba90f44326b
 		sourceLineageTag: missing_heading_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: missing_heading_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column zero_sog_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: f5cecc43-a93b-4604-bcdf-f514acab608f
 		sourceLineageTag: zero_sog_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: zero_sog_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column high_speed_rows
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 385a1b9b-5fae-482d-8532-8c9f1ad6c376
 		sourceLineageTag: high_speed_rows
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: high_speed_rows
 
 		annotation SummarizationSetBy = Automatic
 
 	column valid_segment_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: efde11ce-fd4a-407b-b6da-e7af8ee960db
 		sourceLineageTag: valid_segment_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: valid_segment_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column no_previous_position_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: a32abdb9-693f-4988-bc4b-7fccb1fd2adf
 		sourceLineageTag: no_previous_position_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: no_previous_position_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column invalid_interval_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 5a53098d-794d-4c40-aab3-60968dae9c90
 		sourceLineageTag: invalid_interval_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: invalid_interval_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column time_gap_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: da3495ab-58a9-4e11-b707-8732c5188339
 		sourceLineageTag: time_gap_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: time_gap_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column excessive_speed_count
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: d65c3619-0a9c-43f9-831c-440b6575acfa
 		sourceLineageTag: excessive_speed_count
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: excessive_speed_count
 
 		annotation SummarizationSetBy = Automatic
 
 	column matched_observations
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 78b8a406-a660-4c6b-a9bf-82260bc7fd04
 		sourceLineageTag: matched_observations
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: matched_observations
 
 		annotation SummarizationSetBy = Automatic
 
 	column outside_port_observations
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: aa482382-64b6-438a-8342-75d907436536
 		sourceLineageTag: outside_port_observations
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: outside_port_observations
 
 		annotation SummarizationSetBy = Automatic
 
 	column ambiguous_observations
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: ef8533fb-5764-496f-b8bd-7d276cd3b9f7
 		sourceLineageTag: ambiguous_observations
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: ambiguous_observations
 
 		annotation SummarizationSetBy = Automatic

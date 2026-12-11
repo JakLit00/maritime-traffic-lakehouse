@@ -1,20 +1,24 @@
+/// Calendar dimension covering the complete 2024 calendar year.
 table dim_date
+	dataCategory: Time
 	lineageTag: 6c574439-f0bc-4a33-841c-ffe1ef4e0e77
 	sourceLineageTag: [gold].[dim_date]
 
 	column date_key
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: aa30647b-3c88-48b7-a74f-8dec507ad6cc
 		sourceLineageTag: date_key
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: date_key
 
 		annotation SummarizationSetBy = Automatic
 
 	column calendar_date
+		isKey
 		dataType: dateTime
-		formatString: General Date
+		formatString: yyyy-mm-dd
 		lineageTag: bce3436f-3f30-4303-ba11-fe1d3a9f30e9
 		sourceLineageTag: calendar_date
 		summarizeBy: none
@@ -27,7 +31,7 @@ table dim_date
 		formatString: 0
 		lineageTag: efab6286-135c-43af-903a-78a57bb74c76
 		sourceLineageTag: year
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: year
 
 		annotation SummarizationSetBy = Automatic
@@ -37,22 +41,24 @@ table dim_date
 		formatString: 0
 		lineageTag: 795f385d-296e-4376-84f6-50de1b4b29aa
 		sourceLineageTag: quarter
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: quarter
 
 		annotation SummarizationSetBy = Automatic
 
 	column month
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 1c0ae6e5-7b48-4aba-aa00-a9d0bdf59f5b
 		sourceLineageTag: month
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: month
 
 		annotation SummarizationSetBy = Automatic
 
 	column month_name
+		sortByColumn: month
 		dataType: string
 		lineageTag: 10fd2963-cc02-4e88-8fda-9f04276d3f50
 		sourceLineageTag: month_name
@@ -75,17 +81,18 @@ table dim_date
 		formatString: 0
 		lineageTag: 8ec348a6-7eae-413c-bdce-91e6e294e1a1
 		sourceLineageTag: week_of_year
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: week_of_year
 
 		annotation SummarizationSetBy = Automatic
 
 	column iso_week_year
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: d97ad376-2089-44b6-8c17-7b535560ed6a
 		sourceLineageTag: iso_week_year
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: iso_week_year
 
 		annotation SummarizationSetBy = Automatic
@@ -95,22 +102,24 @@ table dim_date
 		formatString: 0
 		lineageTag: 60afe604-c884-43e5-8830-76d6c7436e0c
 		sourceLineageTag: day_of_month
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: day_of_month
 
 		annotation SummarizationSetBy = Automatic
 
 	column day_of_week
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 24034cb7-5444-483a-88c0-76337fc94ec3
 		sourceLineageTag: day_of_week
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: day_of_week
 
 		annotation SummarizationSetBy = Automatic
 
 	column day_name
+		sortByColumn: day_of_week
 		dataType: string
 		lineageTag: 79a7b5c2-8dd0-49f0-b5e7-cd8a13e233f7
 		sourceLineageTag: day_name

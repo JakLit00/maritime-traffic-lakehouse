@@ -1,18 +1,41 @@
+/// Hourly sampled vessel positions grouped into continuous track segments.
 table fact_vessel_track
 	lineageTag: fdf1783e-09f0-4ccd-9c4d-38c825282ece
 	sourceLineageTag: [gold].[fact_vessel_track]
 
+	/// Hourly sampled vessel positions.
+	measure 'Track Points' = COUNTROWS ( 'fact_vessel_track' )
+		formatString: #,##0
+		displayFolder: Vessel Tracks
+
+	/// Continuous sampled track segments.
+	measure 'Track Segments' = DISTINCTCOUNT ( 'fact_vessel_track'[track_id] )
+		formatString: #,##0
+		displayFolder: Vessel Tracks
+
+	/// Map filter guard requiring exactly one vessel.
+	measure 'Single Vessel Selected' = IF ( HASONEVALUE ( 'dim_vessel'[mmsi] ), 1, 0 )
+		formatString: #,##0
+		displayFolder: Vessel Tracks
+
+	/// Average speed from sampled track points, not all AIS observations.
+	measure 'Sampled Average SOG (kn)' = AVERAGE ( 'fact_vessel_track'[sog] )
+		formatString: #,##0.0
+		displayFolder: Vessel Tracks
+
 	column date_key
+		isHidden
 		dataType: int64
 		formatString: 0
 		lineageTag: 83092364-caf6-4d96-a013-c7915641dd43
 		sourceLineageTag: date_key
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: date_key
 
 		annotation SummarizationSetBy = Automatic
 
 	column processing_date
+		isHidden
 		dataType: dateTime
 		formatString: General Date
 		lineageTag: 57b2747b-9d34-4e38-b2b7-a1ad658c1b8b
@@ -23,6 +46,7 @@ table fact_vessel_track
 		annotation SummarizationSetBy = Automatic
 
 	column mmsi
+		isHidden
 		dataType: string
 		lineageTag: 4b439a1b-c38e-4436-a680-e155e3bfec17
 		sourceLineageTag: mmsi
@@ -42,7 +66,7 @@ table fact_vessel_track
 
 	column track_start_utc
 		dataType: dateTime
-		formatString: General Date
+		formatString: yyyy-mm-dd hh:mm:ss
 		lineageTag: 0e2722b3-1851-4d9d-a143-50b6d6e60f43
 		sourceLineageTag: track_start_utc
 		summarizeBy: none
@@ -55,14 +79,14 @@ table fact_vessel_track
 		formatString: 0
 		lineageTag: 71a9e883-9e71-482c-b912-cd88cdcab1ab
 		sourceLineageTag: point_order
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: point_order
 
 		annotation SummarizationSetBy = Automatic
 
 	column event_hour_utc
 		dataType: dateTime
-		formatString: General Date
+		formatString: yyyy-mm-dd hh:mm:ss
 		lineageTag: 80868def-3c98-444f-927b-e376aeaa0adf
 		sourceLineageTag: event_hour_utc
 		summarizeBy: none
@@ -72,7 +96,7 @@ table fact_vessel_track
 
 	column event_timestamp
 		dataType: dateTime
-		formatString: General Date
+		formatString: yyyy-mm-dd hh:mm:ss
 		lineageTag: 76b1c599-7c26-4a08-90c5-2b8f3691e633
 		sourceLineageTag: event_timestamp
 		summarizeBy: none
@@ -81,10 +105,12 @@ table fact_vessel_track
 		annotation SummarizationSetBy = Automatic
 
 	column latitude
+		formatString: 0.00000
+		dataCategory: Latitude
 		dataType: double
 		lineageTag: 3529d138-57ec-4797-96c7-44a71fc102dc
 		sourceLineageTag: latitude
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: latitude
 
 		annotation SummarizationSetBy = Automatic
@@ -92,10 +118,12 @@ table fact_vessel_track
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column longitude
+		formatString: 0.00000
+		dataCategory: Longitude
 		dataType: double
 		lineageTag: 544129e3-d3e7-4393-bed6-14cc923444ba
 		sourceLineageTag: longitude
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: longitude
 
 		annotation SummarizationSetBy = Automatic
@@ -103,10 +131,11 @@ table fact_vessel_track
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column sog
+		formatString: #,##0.0
 		dataType: double
 		lineageTag: b85d5fa8-680e-45cf-b7f2-e7038c75c247
 		sourceLineageTag: sog
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: sog
 
 		annotation SummarizationSetBy = Automatic
@@ -114,6 +143,7 @@ table fact_vessel_track
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column batch_id
+		isHidden
 		dataType: string
 		lineageTag: b0516d27-0b92-4fdf-9253-d4d367cf8ebc
 		sourceLineageTag: batch_id

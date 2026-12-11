@@ -1,4 +1,5 @@
 model Model
+	discourageImplicitMeasures
 	culture: en-US
 	defaultPowerBIDataSourceVersion: powerBI_V3
 	sourceQueryCulture: en-US
