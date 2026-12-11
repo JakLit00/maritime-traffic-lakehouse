@@ -70,9 +70,9 @@ def test_notebook_inventory():
 @pytest.fixture
 def ais_validation(tmp_path):
     payload = b"example AIS content"
-    checksum = base64.b64encode(
-        hashlib.md5(payload, usedforsecurity=False).digest()
-    ).decode("ascii")
+    checksum = base64.b64encode(hashlib.md5(payload, usedforsecurity=False).digest()).decode(
+        "ascii"
+    )
 
     response = Mock()
     response.headers = {
@@ -94,9 +94,7 @@ def ais_validation(tmp_path):
         ]
 
     def copy_file(source, destination, recurse):
-        Path.from_uri(destination).write_bytes(
-            Path(source).read_bytes()
-        )
+        Path.from_uri(destination).write_bytes(Path(source).read_bytes())
         return True
 
     def put_file(path, content, overwrite):
@@ -112,11 +110,7 @@ def ais_validation(tmp_path):
         exists=Mock(side_effect=lambda path: Path(path).exists()),
         ls=Mock(side_effect=list_files),
         cp=Mock(side_effect=copy_file),
-        head=Mock(
-            side_effect=lambda path: Path(path).read_text(
-                encoding="utf-8"
-            )
-        ),
+        head=Mock(side_effect=lambda path: Path(path).read_text(encoding="utf-8")),
         put=Mock(side_effect=put_file),
     )
 
@@ -175,6 +169,7 @@ def test_corrupted_ais_checksum(ais_validation):
         validate()
     assert not namespace["manifest_path"].exists()
 
+
 def test_ais_postcopy_after_missing_preflight(ais_validation):
     validate, namespace, payload = ais_validation
 
@@ -231,6 +226,7 @@ def test_ais_manifest_mismatch(ais_validation):
 
     with pytest.raises(RuntimeError, match="Manifest mismatch: source_etag"):
         validate()
+
 
 def test_incomplete_ports_snapshot(tmp_path):
     validate = load_function(
@@ -325,13 +321,9 @@ def test_diagnostic_inventory():
         "nb_ports_source_validation",
     }
 
+
 def get_pipeline_properties(name):
-    path = (
-        NOTEBOOKS
-        / "05_pipelines"
-        / f"{name}.DataPipeline"
-        / "pipeline-content.json"
-    )
+    path = NOTEBOOKS / "05_pipelines" / f"{name}.DataPipeline" / "pipeline-content.json"
 
     return json.loads(read_source(path))["properties"]
 
@@ -364,10 +356,7 @@ def test_daily_pipeline_dependencies():
     }
 
     actual = {
-        activity["name"]: {
-            dependency["activity"]
-            for dependency in activity.get("dependsOn", [])
-        }
+        activity["name"]: {dependency["activity"] for dependency in activity.get("dependsOn", [])}
         for activity in activities
     }
 
@@ -383,9 +372,7 @@ def test_daily_pipeline_dependencies():
         assert activity["type"] != "InvokePipeline"
 
         for dependency in activity.get("dependsOn", []):
-            assert dependency["dependencyConditions"] == [
-                "Succeeded"
-            ]
+            assert dependency["dependencyConditions"] == ["Succeeded"]
 
 
 def test_daily_pipeline_session_tags():
@@ -412,9 +399,7 @@ def test_daily_pipeline_session_tags():
     assert len(notebooks) == 16
 
     assert all(
-        activity["typeProperties"]["sessionTag"]
-        == "maritime_processing"
-        for activity in notebooks
+        activity["typeProperties"]["sessionTag"] == "maritime_processing" for activity in notebooks
     )
 
 
@@ -430,10 +415,7 @@ def test_daily_ingestion_routing():
     settings = switch["typeProperties"]
 
     cases = {
-        case["value"]: [
-            activity["name"]
-            for activity in case["activities"]
-        ]
+        case["value"]: [activity["name"] for activity in case["activities"]]
         for case in settings["cases"]
     }
 
@@ -468,6 +450,7 @@ def test_ports_reference_pipeline():
                 "dependencyConditions": ["Succeeded"],
             }
         ]
+
 
 @pytest.mark.parametrize(
     ("row_count", "invalid_lineage", "load_count", "expected"),
