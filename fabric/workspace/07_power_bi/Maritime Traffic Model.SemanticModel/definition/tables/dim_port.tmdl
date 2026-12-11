@@ -3,9 +3,19 @@ table dim_port
 	lineageTag: ddf4541b-2d69-4dfa-aeec-6639b9083857
 	sourceLineageTag: [gold].[dim_port]
 
+	measure 'Port Name' =
+			
+			SELECTEDVALUE (
+			    'dim_port'[port_name],
+			    "Multiple ports"
+			)
+		lineageTag: 5342d581-a9b3-48f9-90e2-44de1c4f12c2
+
+		changedProperty = Name
+
 	column port_id
-		isHidden
 		dataType: string
+		isHidden
 		lineageTag: 636b8919-4888-48dc-a10c-bb482e9fb8ca
 		sourceLineageTag: port_id
 		summarizeBy: none
@@ -32,11 +42,11 @@ table dim_port
 		annotation SummarizationSetBy = Automatic
 
 	column latitude
-		formatString: 0.00000
-		dataCategory: Latitude
 		dataType: double
+		formatString: 0.00000
 		lineageTag: 9fd35de4-4402-4655-a5c4-31f2cd034e2a
 		sourceLineageTag: latitude
+		dataCategory: Latitude
 		summarizeBy: none
 		sourceColumn: latitude
 
@@ -45,11 +55,11 @@ table dim_port
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column longitude
-		formatString: 0.00000
-		dataCategory: Longitude
 		dataType: double
+		formatString: 0.00000
 		lineageTag: b81c38ad-bc9f-43ca-bbfb-513fe0aa8bf5
 		sourceLineageTag: longitude
+		dataCategory: Longitude
 		summarizeBy: none
 		sourceColumn: longitude
 
@@ -68,8 +78,8 @@ table dim_port
 		annotation SummarizationSetBy = Automatic
 
 	column geometry_repaired
-		isHidden
 		dataType: boolean
+		isHidden
 		formatString: """TRUE"";""TRUE"";""FALSE"""
 		lineageTag: 3721c240-2b83-48dc-818d-136fb3c52fac
 		sourceLineageTag: geometry_repaired
@@ -79,8 +89,8 @@ table dim_port
 		annotation SummarizationSetBy = Automatic
 
 	column ports_batch_id
-		isHidden
 		dataType: string
+		isHidden
 		lineageTag: 92ba277e-fa11-40d3-8cab-6e2bfaae5970
 		sourceLineageTag: ports_batch_id
 		summarizeBy: none

@@ -4,13 +4,222 @@
   "position": {
     "x": 32,
     "y": 352,
-    "width": 1072,
-    "height": 328,
     "z": 6000,
+    "height": 328,
+    "width": 1072,
     "tabOrder": 6000
   },
   "visual": {
     "visualType": "azureMap",
+    "query": {
+      "queryState": {
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_spatial_density"
+                    }
+                  },
+                  "Property": "Grid Observations"
+                }
+              },
+              "queryRef": "fact_spatial_density.Grid Observations",
+              "nativeQueryRef": "Grid Observations"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_spatial_density"
+                    }
+                  },
+                  "Property": "grid_longitude"
+                }
+              },
+              "queryRef": "fact_spatial_density.grid_longitude",
+              "nativeQueryRef": "grid_longitude"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_spatial_density"
+                    }
+                  },
+                  "Property": "grid_latitude"
+                }
+              },
+              "queryRef": "fact_spatial_density.grid_latitude",
+              "nativeQueryRef": "grid_latitude"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "mapControls": [
+        {
+          "properties": {
+            "defaultStyle": {
+              "expr": {
+                "Literal": {
+                  "Value": "'grayscale_dark'"
+                }
+              }
+            },
+            "autoZoom": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showNavigationControls": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "zoom": {
+              "expr": {
+                "Literal": {
+                  "Value": "1.56D"
+                }
+              }
+            },
+            "centerLatitude": {
+              "expr": {
+                "Literal": {
+                  "Value": "33.48638747691513D"
+                }
+              }
+            },
+            "centerLongitude": {
+              "expr": {
+                "Literal": {
+                  "Value": "-139.3D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "bubbleLayer": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "heatMapLayer": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "heatMapUseSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "heatMapRadius": {
+              "expr": {
+                "Literal": {
+                  "Value": "5D"
+                }
+              }
+            },
+            "heatMapRadiusUnit": {
+              "expr": {
+                "Literal": {
+                  "Value": "'pixels'"
+                }
+              }
+            },
+            "heatMapColorLow": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#18394A'"
+                    }
+                  }
+                }
+              }
+            },
+            "heatMapColorCenter": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#39C6C8'"
+                    }
+                  }
+                }
+              }
+            },
+            "heatMapColorHigh": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E3AA50'"
+                    }
+                  }
+                }
+              }
+            },
+            "heatMapIntensity": {
+              "expr": {
+                "Literal": {
+                  "Value": "0.5D"
+                }
+              }
+            },
+            "mapTransparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "20D"
+                }
+              }
+            },
+            "maxDataScalingRange": {
+              "expr": {
+                "Literal": {
+                  "Value": "6000D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "background": [
         {
@@ -173,191 +382,6 @@
           }
         }
       ]
-    },
-    "query": {
-      "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_spatial_density"
-                    }
-                  },
-                  "Property": "grid_id"
-                }
-              },
-              "queryRef": "fact_spatial_density.grid_id",
-              "nativeQueryRef": "grid_id"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_spatial_density"
-                    }
-                  },
-                  "Property": "grid_latitude"
-                }
-              },
-              "queryRef": "fact_spatial_density.grid_latitude",
-              "nativeQueryRef": "grid_latitude"
-            }
-          ]
-        },
-        "X": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_spatial_density"
-                    }
-                  },
-                  "Property": "grid_longitude"
-                }
-              },
-              "queryRef": "fact_spatial_density.grid_longitude",
-              "nativeQueryRef": "grid_longitude"
-            }
-          ]
-        },
-        "Size": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_spatial_density"
-                    }
-                  },
-                  "Property": "Grid Observations"
-                }
-              },
-              "queryRef": "fact_spatial_density.Grid Observations",
-              "nativeQueryRef": "Grid Observations"
-            }
-          ]
-        }
-      }
-    },
-    "objects": {
-      "mapControls": [
-        {
-          "properties": {
-            "defaultStyle": {
-              "expr": {
-                "Literal": {
-                  "Value": "'grayscale_dark'"
-                }
-              }
-            },
-            "autoZoom": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "showNavigationControls": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "bubbleLayer": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "heatMapLayer": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "heatMapUseSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "heatMapRadius": {
-              "expr": {
-                "Literal": {
-                  "Value": "15D"
-                }
-              }
-            },
-            "heatMapRadiusUnit": {
-              "expr": {
-                "Literal": {
-                  "Value": "'pixels'"
-                }
-              }
-            },
-            "heatMapColorLow": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#18394A'"
-                    }
-                  }
-                }
-              }
-            },
-            "heatMapColorCenter": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#39C6C8'"
-                    }
-                  }
-                }
-              }
-            },
-            "heatMapColorHigh": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#E3AA50'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ]
     }
   },
   "filterConfig": {
@@ -463,6 +487,48 @@
           ]
         },
         "howCreated": "User"
+      },
+      {
+        "name": "43dcf5b6512076e92155",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_spatial_density"
+              }
+            },
+            "Property": "grid_latitude"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "306e4f1088f23d1477a6",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_spatial_density"
+              }
+            },
+            "Property": "grid_longitude"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c3ff2f3c097d0a086163",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_spatial_density"
+              }
+            },
+            "Property": "Grid Observations"
+          }
+        },
+        "type": "Advanced"
       }
     ]
   }

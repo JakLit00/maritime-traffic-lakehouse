@@ -7,25 +7,29 @@ table fact_vessel_track
 	measure 'Track Points' = COUNTROWS ( 'fact_vessel_track' )
 		formatString: #,##0
 		displayFolder: Vessel Tracks
+		lineageTag: 1e8ba60e-22c9-417f-a11b-369775565926
 
 	/// Continuous sampled track segments.
 	measure 'Track Segments' = DISTINCTCOUNT ( 'fact_vessel_track'[track_id] )
 		formatString: #,##0
 		displayFolder: Vessel Tracks
+		lineageTag: 68522554-79dc-47fe-a503-9365db5e41d6
 
 	/// Map filter guard requiring exactly one vessel.
 	measure 'Single Vessel Selected' = IF ( HASONEVALUE ( 'dim_vessel'[mmsi] ), 1, 0 )
 		formatString: #,##0
 		displayFolder: Vessel Tracks
+		lineageTag: 4896338c-b4e2-4a3e-87ac-7bcb0e2f5636
 
 	/// Average speed from sampled track points, not all AIS observations.
 	measure 'Sampled Average SOG (kn)' = AVERAGE ( 'fact_vessel_track'[sog] )
 		formatString: #,##0.0
 		displayFolder: Vessel Tracks
+		lineageTag: 84c013dd-4804-4e8c-a826-2c19889d86ad
 
 	column date_key
-		isHidden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 83092364-caf6-4d96-a013-c7915641dd43
 		sourceLineageTag: date_key
@@ -35,8 +39,8 @@ table fact_vessel_track
 		annotation SummarizationSetBy = Automatic
 
 	column processing_date
-		isHidden
 		dataType: dateTime
+		isHidden
 		formatString: General Date
 		lineageTag: 57b2747b-9d34-4e38-b2b7-a1ad658c1b8b
 		sourceLineageTag: processing_date
@@ -46,8 +50,8 @@ table fact_vessel_track
 		annotation SummarizationSetBy = Automatic
 
 	column mmsi
-		isHidden
 		dataType: string
+		isHidden
 		lineageTag: 4b439a1b-c38e-4436-a680-e155e3bfec17
 		sourceLineageTag: mmsi
 		summarizeBy: none
@@ -105,11 +109,11 @@ table fact_vessel_track
 		annotation SummarizationSetBy = Automatic
 
 	column latitude
-		formatString: 0.00000
-		dataCategory: Latitude
 		dataType: double
+		formatString: 0.00000
 		lineageTag: 3529d138-57ec-4797-96c7-44a71fc102dc
 		sourceLineageTag: latitude
+		dataCategory: Latitude
 		summarizeBy: none
 		sourceColumn: latitude
 
@@ -118,11 +122,11 @@ table fact_vessel_track
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column longitude
-		formatString: 0.00000
-		dataCategory: Longitude
 		dataType: double
+		formatString: 0.00000
 		lineageTag: 544129e3-d3e7-4393-bed6-14cc923444ba
 		sourceLineageTag: longitude
+		dataCategory: Longitude
 		summarizeBy: none
 		sourceColumn: longitude
 
@@ -131,8 +135,8 @@ table fact_vessel_track
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column sog
-		formatString: #,##0.0
 		dataType: double
+		formatString: #,##0.0
 		lineageTag: b85d5fa8-680e-45cf-b7f2-e7038c75c247
 		sourceLineageTag: sog
 		summarizeBy: none
@@ -143,8 +147,8 @@ table fact_vessel_track
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column batch_id
-		isHidden
 		dataType: string
+		isHidden
 		lineageTag: b0516d27-0b92-4fdf-9253-d4d367cf8ebc
 		sourceLineageTag: batch_id
 		summarizeBy: none

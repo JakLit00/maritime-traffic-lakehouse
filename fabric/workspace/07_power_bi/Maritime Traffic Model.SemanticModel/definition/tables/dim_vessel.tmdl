@@ -50,8 +50,8 @@ table dim_vessel
 		annotation SummarizationSetBy = Automatic
 
 	column length
-		formatString: #,##0.0
 		dataType: double
+		formatString: #,##0.0
 		lineageTag: 4d7f0f02-e8a4-46ef-80af-e270033e50d4
 		sourceLineageTag: length
 		summarizeBy: none
@@ -62,8 +62,8 @@ table dim_vessel
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column width
-		formatString: #,##0.0
 		dataType: double
+		formatString: #,##0.0
 		lineageTag: eec12b4e-554b-46f9-a7f9-f8366e428ab1
 		sourceLineageTag: width
 		summarizeBy: none
@@ -103,8 +103,8 @@ table dim_vessel
 		annotation SummarizationSetBy = Automatic
 
 	column representative_date
-		isHidden
 		dataType: dateTime
+		isHidden
 		formatString: General Date
 		lineageTag: 7abdd900-e8dc-4fb5-a1b0-8ab627c6ac7f
 		sourceLineageTag: representative_date
@@ -114,8 +114,8 @@ table dim_vessel
 		annotation SummarizationSetBy = Automatic
 
 	column representative_seen_utc
-		isHidden
 		dataType: dateTime
+		isHidden
 		formatString: yyyy-mm-dd hh:mm:ss
 		lineageTag: 6d36cf5f-e3c4-42d2-92e4-186e051253c6
 		sourceLineageTag: representative_seen_utc
@@ -125,8 +125,8 @@ table dim_vessel
 		annotation SummarizationSetBy = Automatic
 
 	column has_static_attribute_conflict
-		isHidden
 		dataType: boolean
+		isHidden
 		formatString: """TRUE"";""TRUE"";""FALSE"""
 		lineageTag: 164878f5-dc4b-4320-ba17-5c2089f89ad2
 		sourceLineageTag: has_static_attribute_conflict

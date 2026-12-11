@@ -1,12 +1,12 @@
 /// Calendar dimension covering the complete 2024 calendar year.
 table dim_date
-	dataCategory: Time
 	lineageTag: 6c574439-f0bc-4a33-841c-ffe1ef4e0e77
 	sourceLineageTag: [gold].[dim_date]
+	dataCategory: Time
 
 	column date_key
-		isHidden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: aa30647b-3c88-48b7-a74f-8dec507ad6cc
 		sourceLineageTag: date_key
@@ -16,8 +16,8 @@ table dim_date
 		annotation SummarizationSetBy = Automatic
 
 	column calendar_date
-		isKey
 		dataType: dateTime
+		isKey
 		formatString: yyyy-mm-dd
 		lineageTag: bce3436f-3f30-4303-ba11-fe1d3a9f30e9
 		sourceLineageTag: calendar_date
@@ -47,8 +47,8 @@ table dim_date
 		annotation SummarizationSetBy = Automatic
 
 	column month
-		isHidden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 1c0ae6e5-7b48-4aba-aa00-a9d0bdf59f5b
 		sourceLineageTag: month
@@ -58,12 +58,12 @@ table dim_date
 		annotation SummarizationSetBy = Automatic
 
 	column month_name
-		sortByColumn: month
 		dataType: string
 		lineageTag: 10fd2963-cc02-4e88-8fda-9f04276d3f50
 		sourceLineageTag: month_name
 		summarizeBy: none
 		sourceColumn: month_name
+		sortByColumn: month
 
 		annotation SummarizationSetBy = Automatic
 
@@ -87,8 +87,8 @@ table dim_date
 		annotation SummarizationSetBy = Automatic
 
 	column iso_week_year
-		isHidden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: d97ad376-2089-44b6-8c17-7b535560ed6a
 		sourceLineageTag: iso_week_year
@@ -108,8 +108,8 @@ table dim_date
 		annotation SummarizationSetBy = Automatic
 
 	column day_of_week
-		isHidden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 24034cb7-5444-483a-88c0-76337fc94ec3
 		sourceLineageTag: day_of_week
@@ -119,12 +119,12 @@ table dim_date
 		annotation SummarizationSetBy = Automatic
 
 	column day_name
-		sortByColumn: day_of_week
 		dataType: string
 		lineageTag: 79a7b5c2-8dd0-49f0-b5e7-cd8a13e233f7
 		sourceLineageTag: day_name
 		summarizeBy: none
 		sourceColumn: day_name
+		sortByColumn: day_of_week
 
 		annotation SummarizationSetBy = Automatic
 
