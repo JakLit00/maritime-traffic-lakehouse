@@ -76,7 +76,7 @@
             "defaultStyle": {
               "expr": {
                 "Literal": {
-                  "Value": "'grayscale_dark'"
+                  "Value": "'road_shaded_relief'"
                 }
               }
             },
@@ -97,14 +97,14 @@
             "zoom": {
               "expr": {
                 "Literal": {
-                  "Value": "1.56D"
+                  "Value": "1.19D"
                 }
               }
             },
             "centerLatitude": {
               "expr": {
                 "Literal": {
-                  "Value": "33.48638747691513D"
+                  "Value": "27.84662533885124D"
                 }
               }
             },

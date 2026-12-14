@@ -179,6 +179,11 @@
             }
           }
         }
+      ],
+      "general": [
+        {
+          "properties": {}
+        }
       ]
     },
     "visualContainerObjects": {
@@ -305,5 +310,23 @@
         }
       ]
     }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "5fe07357aa35eb77759c",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_vessel"
+              }
+            },
+            "Property": "vessel_type_group"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
   }
 }
